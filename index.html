@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>WITA Airways — Terbang Lebih Tinggi</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet"/>
+<style>
+/* ══════════════════ RESET ══════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Montserrat',sans-serif;background:#f4f6fb;color:#0B1F4B;-webkit-font-smoothing:antialiased;overflow-x:hidden;}
+button,input{font-family:'Montserrat',sans-serif;}
+::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:#f1f5f9;}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px;}
+
+/* ══════════════════ PAGE SYSTEM ══════════════════ */
+.page{display:none;}
+.page.active{display:block;}
+#app{}
+
+/* Slide transitions — no position:absolute needed */
+@keyframes slideInRight{from{opacity:0;transform:translateX(48px)}to{opacity:1;transform:translateX(0)}}
+@keyframes slideInLeft{from{opacity:0;transform:translateX(-48px)}to{opacity:1;transform:translateX(0)}}
+.page.slide-in-r{animation:slideInRight .35s cubic-bezier(.4,0,.2,1) both;}
+.page.slide-in-l{animation:slideInLeft .35s cubic-bezier(.4,0,.2,1) both;}
+
+/* ══════════════════ ANIMATIONS ══════════════════ */
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-18px) rotate(-2deg)}}
+@keyframes popIn{0%{transform:scale(0);opacity:0}60%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+@keyframes slideUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+@keyframes countUp{from{opacity:0}to{opacity:1}}
+
+/* ══════════════════ NAVBAR ══════════════════ */
+#navbar{
+  position:fixed;top:0;left:0;right:0;z-index:999;
+  height:68px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 44px;transition:all .4s;
+}
+#navbar.solid{background:rgba(8,20,58,0.97);backdrop-filter:blur(18px);border-bottom:1px solid rgba(201,162,39,0.2);box-shadow:0 4px 28px rgba(0,0,0,.2);}
+#navbar.transparent{background:transparent;}
+.nav-logo{display:flex;align-items:center;gap:11px;cursor:pointer;user-select:none;}
+.nav-logo-text{color:#fff;font-weight:900;font-size:19px;letter-spacing:5px;font-family:'Playfair Display',serif;}
+.nav-center{display:flex;gap:28px;}
+.nav-lnk{color:rgba(255,255,255,0.62);font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;cursor:pointer;padding:4px 0;border-bottom:2px solid transparent;transition:all .2s;}
+.nav-lnk:hover{color:#E8C94A;border-bottom-color:rgba(201,162,39,0.5);}
+.nav-right{display:flex;align-items:center;gap:11px;}
+.btn-nv-out{padding:8px 20px;border:1.5px solid rgba(201,162,39,0.55);border-radius:8px;background:transparent;color:#E8C94A;font-size:11px;font-weight:700;cursor:pointer;letter-spacing:1px;transition:all .22s;}
+.btn-nv-out:hover{background:rgba(201,162,39,0.12);}
+.btn-nv-gold{padding:8px 20px;border:none;border-radius:8px;background:linear-gradient(135deg,#C9A227,#E8C94A);color:#0B1F4B;font-size:11px;font-weight:800;cursor:pointer;letter-spacing:1px;transition:all .22s;}
+.btn-nv-gold:hover{box-shadow:0 4px 16px rgba(201,162,39,0.45);}
+.hamburger{display:none;background:none;border:none;color:white;font-size:26px;cursor:pointer;}
+.mob-nav{display:none;position:fixed;top:68px;left:0;right:0;background:rgba(8,20,58,0.98);backdrop-filter:blur(18px);padding:18px 28px;z-index:998;border-bottom:1px solid rgba(201,162,39,0.15);flex-direction:column;gap:14px;}
+.mob-nav.open{display:flex;animation:slideUp .2s ease both;}
+.mob-lnk{color:rgba(255,255,255,0.8);font-size:14px;font-weight:600;cursor:pointer;padding:9px 0;border-bottom:1px solid rgba(255,255,255,0.07);}
+
+/* Profile */
+.profile-wrap{position:relative;}
+.btn-profile{width:42px;height:42px;border-radius:50%;border:2px solid #C9A227;background:rgba(201,162,39,0.15);color:#E8C94A;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;font-weight:800;}
+.btn-profile:hover{background:rgba(201,162,39,0.28);}
+.profile-drop{position:absolute;top:calc(100%+12px);right:0;width:286px;background:#fff;border-radius:18px;box-shadow:0 24px 64px rgba(11,31,75,0.22);border:1px solid #e8edf5;overflow:hidden;display:none;z-index:200;}
+.profile-drop.open{display:block;animation:slideUp .22s ease both;}
+.pd-head{background:linear-gradient(135deg,#0B1F4B,#1a3580);padding:20px;display:flex;align-items:center;gap:13px;}
+.pd-av{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#C9A227,#E8C94A);display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:900;color:#0B1F4B;flex-shrink:0;border:2.5px solid rgba(255,255,255,0.3);}
+.pd-nm{color:#fff;font-size:14px;font-weight:800;}
+.pd-em{color:rgba(255,255,255,0.55);font-size:11px;margin-top:2px;}
+.pd-body{padding:16px 16px 12px;}
+.pd-stats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px;}
+.pd-stat{background:#f8fafc;border-radius:10px;padding:12px;text-align:center;border:1px solid #eef2f8;}
+.pd-slbl{font-size:9px;color:#94a3b8;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;}
+.pd-sval{font-size:16px;font-weight:900;color:#0B1F4B;}
+.pd-div{height:1px;background:#f0f4ff;margin:10px 0;}
+.pd-row{display:flex;justify-content:space-between;padding:6px 0;font-size:12px;}
+.pd-lbl{color:#94a3b8;}.pd-val{font-weight:700;color:#0B1F4B;max-width:155px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.btn-logout{width:100%;margin-top:12px;padding:10px;border:none;border-radius:9px;background:linear-gradient(135deg,#ef4444,#dc2626);color:#fff;font-size:12px;font-weight:700;cursor:pointer;transition:all .2s;}
+.btn-logout:hover{box-shadow:0 4px 14px rgba(239,68,68,0.4);}
+
+/* ══════════════════ STEP BAR ══════════════════ */
+#stepbar{display:none;background:#fff;border-bottom:1px solid #e8edf5;padding:12px 0;overflow-x:auto;position:fixed;top:68px;left:0;right:0;z-index:90;box-shadow:0 2px 10px rgba(11,31,75,0.06);}
+.sb-inner{display:flex;align-items:center;justify-content:center;min-width:560px;padding:0 24px;}
+.sb-step{display:flex;align-items:center;}
+.sb-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;transition:all .3s;flex-shrink:0;background:#eef2f8;color:#94a3b8;}
+.sb-dot.done{background:#10b981;color:#fff;}
+.sb-dot.active{background:#0B1F4B;color:#fff;box-shadow:0 0 0 4px rgba(11,31,75,0.12);}
+.sb-lbl{font-size:11px;font-weight:600;color:#94a3b8;margin-left:7px;white-space:nowrap;transition:color .3s;}
+.sb-lbl.done{color:#10b981;}.sb-lbl.active{color:#0B1F4B;font-weight:800;}
+.sb-line{height:2px;width:36px;background:#eef2f8;margin:0 8px;flex-shrink:0;transition:background .3s;}
+.sb-line.done{background:#10b981;}
+
+/* ══════════════════ TOAST ══════════════════ */
+.toast{position:fixed;bottom:28px;right:28px;z-index:9999;background:#0B1F4B;color:#fff;padding:13px 20px;border-radius:11px;font-size:13px;font-weight:600;box-shadow:0 10px 36px rgba(0,0,0,.28);border-left:4px solid #C9A227;transform:translateX(140%);transition:transform .42s cubic-bezier(.23,1,.32,1);max-width:320px;pointer-events:none;}
+.toast.show{transform:translateX(0);}
+
+/* ══════════════════ CITY MODAL ══════════════════ */
+.overlay{position:fixed;inset:0;background:rgba(8,20,58,0.65);backdrop-filter:blur(8px);z-index:800;display:none;align-items:center;justify-content:center;padding:20px;}
+.overlay.open{display:flex;animation:slideUp .2s ease both;}
+.city-modal{background:#fff;border-radius:22px;width:100%;max-width:580px;max-height:82vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 40px 100px rgba(0,0,0,.3);position:relative;}
+.cm-head{padding:20px 22px 14px;border-bottom:1px solid #f0f4ff;flex-shrink:0;}
+.cm-ttl{font-size:15px;font-weight:800;color:#0B1F4B;margin-bottom:12px;}
+.cm-sbox{display:flex;align-items:center;gap:10px;border:1.5px solid #e2e8f0;border-radius:11px;padding:11px 14px;background:#f8fafc;transition:all .2s;}
+.cm-sbox:focus-within{border-color:#1e3a8a;background:#fff;}
+.cm-sbox input{border:none;outline:none;background:transparent;font-size:14px;font-weight:500;color:#0B1F4B;flex:1;}
+.cm-sbox input::placeholder{color:#94a3b8;}
+.cm-body{overflow-y:auto;flex:1;}
+.cm-reg{padding:9px 22px 5px;font-size:10px;font-weight:700;letter-spacing:2px;color:#94a3b8;text-transform:uppercase;background:#f8fafc;border-bottom:1px solid #f0f4ff;position:sticky;top:0;z-index:1;}
+.cm-city{padding:12px 22px;display:flex;align-items:center;gap:13px;cursor:pointer;border-bottom:1px solid #f8fafc;transition:background .15s;}
+.cm-city:hover{background:#f0f4ff;}.cm-city.sel{background:#eef4ff;}
+.cm-flag{font-size:22px;flex-shrink:0;}
+.cm-code{font-size:15px;font-weight:900;color:#0B1F4B;width:42px;flex-shrink:0;}
+.cm-name{font-size:13px;font-weight:700;color:#0B1F4B;}
+.cm-ap{font-size:11px;color:#94a3b8;margin-top:1px;}
+.cm-close{position:absolute;top:16px;right:16px;width:32px;height:32px;border-radius:50%;border:none;background:#f0f4ff;cursor:pointer;font-size:15px;color:#64748b;display:flex;align-items:center;justify-content:center;}
+
+/* ══════════════════ LANDING ══════════════════ */
+.lhero{min-height:100vh;background:linear-gradient(155deg,#04091a 0%,#080f2f 35%,#0d1f5f 65%,#060e28 100%);position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:100px 24px 80px;}
+.lhero-grid{position:absolute;inset:0;opacity:.04;background-image:linear-gradient(rgba(255,255,255,1) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,1) 1px,transparent 1px);background-size:64px 64px;pointer-events:none;}
+.lhero-glow-a{position:absolute;top:-10%;left:-5%;width:60vw;height:60vw;border-radius:50%;background:radial-gradient(circle,rgba(201,162,39,0.09),transparent 65%);pointer-events:none;}
+.lhero-glow-b{position:absolute;bottom:-15%;right:-5%;width:55vw;height:55vw;border-radius:50%;background:radial-gradient(circle,rgba(30,58,138,0.22),transparent 65%);pointer-events:none;}
+.lhero-plane{position:absolute;right:4%;top:54%;transform:translateY(-50%);font-size:260px;opacity:.032;animation:float 7s ease-in-out infinite;pointer-events:none;}
+.lhero-inner{position:relative;z-index:2;text-align:center;max-width:860px;}
+.lhero-badge{display:inline-flex;align-items:center;background:rgba(201,162,39,0.1);border:1px solid rgba(201,162,39,0.28);border-radius:100px;padding:8px 24px;margin-bottom:30px;animation:slideUp .65s ease both;}
+.lhero-badge span{color:#E8C94A;font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;}
+.lhero-h1{font-family:'Playfair Display',serif;font-size:clamp(34px,6vw,76px);color:#fff;line-height:1.07;margin-bottom:20px;animation:slideUp .7s .08s ease both;}
+.lhero-h1 em{color:#E8C94A;}
+.lhero-p{color:rgba(255,255,255,0.52);font-size:15px;line-height:1.85;max-width:560px;margin:0 auto 50px;animation:slideUp .7s .16s ease both;}
+.stats-strip{display:flex;justify-content:center;flex-wrap:wrap;gap:0;margin-bottom:56px;animation:slideUp .7s .24s ease both;}
+.stat-it{padding:20px 42px;border-right:1px solid rgba(255,255,255,0.09);text-align:center;}
+.stat-it:last-child{border-right:none;}
+.stat-num{font-family:'Playfair Display',serif;font-size:clamp(34px,5vw,54px);font-weight:700;color:#E8C94A;line-height:1;}
+.stat-lbl{font-size:10px;color:rgba(255,255,255,0.45);letter-spacing:2.5px;text-transform:uppercase;margin-top:7px;font-weight:600;}
+.scroll-hint{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:7px;animation:pulse 2.5s ease-in-out infinite;}
+.scroll-lbl{color:rgba(255,255,255,0.38);font-size:9px;letter-spacing:2.5px;text-transform:uppercase;font-weight:600;}
+.scroll-arrow{width:26px;height:26px;border:1.5px solid rgba(255,255,255,0.2);border-radius:50%;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,0.35);font-size:12px;}
+
+/* FLEET */
+.fleet-sec{background:#fff;padding:88px 44px;}
+.sec-ey{text-align:center;font-size:10px;font-weight:700;letter-spacing:3px;color:#C9A227;text-transform:uppercase;margin-bottom:10px;}
+.sec-h2{text-align:center;font-family:'Playfair Display',serif;font-size:clamp(24px,4vw,44px);color:#0B1F4B;margin-bottom:50px;}
+.sec-h2 em{color:#1e3a8a;font-style:italic;}
+.fleet-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:16px;max-width:1100px;margin:0 auto 68px;}
+.fleet-card{border-radius:18px;border:1.5px solid #eef2f8;padding:24px 16px 20px;text-align:center;background:#fafbff;transition:all .3s;}
+.fleet-card:hover{border-color:#1e3a8a;box-shadow:0 14px 40px rgba(11,31,75,0.1);transform:translateY(-5px);}
+.fleet-icon{font-size:50px;margin-bottom:12px;display:block;}
+.fleet-model{font-size:14px;font-weight:900;color:#0B1F4B;margin-bottom:4px;}
+.fleet-seats{font-size:11px;color:#94a3b8;font-weight:600;margin-bottom:12px;}
+.fleet-range{display:inline-block;border-radius:100px;padding:4px 12px;font-size:10px;font-weight:700;}
+.short{background:#f0fdf4;color:#16a34a;}.medium{background:#eff6ff;color:#1d4ed8;}.long{background:#fff7ed;color:#ea580c;}
+
+/* WHY */
+.why-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;max-width:1100px;margin:0 auto;}
+.why-card{border-radius:16px;border:1.5px solid #eef2f8;padding:26px 20px;background:#fafbff;transition:all .3s;}
+.why-card:hover{border-color:#1e3a8a;box-shadow:0 10px 32px rgba(11,31,75,0.09);transform:translateY(-4px);}
+.why-icon{font-size:34px;margin-bottom:12px;}
+.why-title{font-size:14px;font-weight:800;color:#0B1F4B;margin-bottom:8px;}
+.why-desc{font-size:12px;color:#64748b;line-height:1.75;}
+
+/* CTA */
+.cta-sec{background:linear-gradient(145deg,#0B1F4B,#132257,#0e2d70);padding:88px 44px;text-align:center;position:relative;overflow:hidden;}
+.cta-grid{position:absolute;inset:0;opacity:.04;background-image:linear-gradient(rgba(255,255,255,1) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,1) 1px,transparent 1px);background-size:52px 52px;pointer-events:none;}
+.cta-h2{font-family:'Playfair Display',serif;font-size:clamp(24px,4vw,50px);color:#fff;margin-bottom:14px;position:relative;z-index:2;}
+.cta-p{color:rgba(255,255,255,0.52);font-size:15px;margin-bottom:38px;position:relative;z-index:2;}
+.btn-pesan{padding:17px 54px;border:none;border-radius:14px;background:linear-gradient(135deg,#C9A227,#E8C94A);color:#0B1F4B;font-size:16px;font-weight:900;cursor:pointer;letter-spacing:1px;box-shadow:0 12px 42px rgba(201,162,39,0.4);position:relative;z-index:2;transition:all .3s;}
+.btn-pesan:hover{transform:translateY(-3px);box-shadow:0 20px 54px rgba(201,162,39,0.55);}
+
+/* ══════════════════ LOGIN ══════════════════ */
+.login-bg{min-height:100vh;background:linear-gradient(155deg,#060f2a,#0e1e50,#0d2e70);display:flex;align-items:center;justify-content:center;padding:90px 20px 60px;position:relative;overflow:hidden;}
+.login-bg-grid{position:absolute;inset:0;opacity:.04;background-image:linear-gradient(rgba(255,255,255,1) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,1) 1px,transparent 1px);background-size:52px 52px;pointer-events:none;}
+.auth-card{background:#fff;border-radius:24px;padding:42px 38px;width:100%;max-width:430px;box-shadow:0 40px 100px rgba(0,0,0,.32);position:relative;z-index:2;}
+.auth-logo{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:26px;}
+.auth-logo-text{font-family:'Playfair Display',serif;font-size:19px;font-weight:700;color:#0B1F4B;letter-spacing:2px;}
+.auth-tabs{display:flex;gap:4px;background:#f8fafc;border-radius:10px;padding:4px;margin-bottom:26px;}
+.auth-tab{flex:1;padding:9px;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;background:transparent;color:#94a3b8;transition:all .22s;}
+.auth-tab.active{background:#fff;color:#0B1F4B;box-shadow:0 2px 10px rgba(11,31,75,0.1);}
+.auth-field{margin-bottom:15px;}
+.auth-label{font-size:10px;font-weight:700;letter-spacing:1.5px;color:#94a3b8;text-transform:uppercase;margin-bottom:6px;display:block;}
+.auth-input{width:100%;padding:13px 15px;border:1.5px solid #e2e8f0;border-radius:11px;font-size:14px;font-weight:600;color:#0B1F4B;background:#f8fafc;outline:none;transition:all .2s;}
+.auth-input:focus{border-color:#1e3a8a;background:#fff;box-shadow:0 0 0 3px rgba(30,58,138,0.07);}
+.auth-err{font-size:12px;color:#ef4444;margin:-8px 0 12px;display:none;background:#fef2f2;padding:8px 12px;border-radius:8px;border-left:3px solid #ef4444;}
+.btn-auth{width:100%;padding:14px;border:none;border-radius:11px;background:linear-gradient(135deg,#0B1F4B,#1e3a8a);color:#fff;font-size:14px;font-weight:800;cursor:pointer;letter-spacing:1px;margin-top:4px;transition:all .3s;}
+.btn-auth:hover{box-shadow:0 8px 26px rgba(11,31,75,0.3);transform:translateY(-1px);}
+.auth-sw{text-align:center;margin-top:14px;font-size:12px;color:#94a3b8;}
+.auth-sw span{color:#1e3a8a;font-weight:700;cursor:pointer;}
+
+/* ══════════════════ BOOK (search) ══════════════════ */
+.book-hero{background:linear-gradient(155deg,#060f2a,#0e1e50,#0d2e70);padding:118px 24px 56px;position:relative;overflow:hidden;}
+.bh-grid{position:absolute;inset:0;opacity:.05;background-image:linear-gradient(rgba(255,255,255,1) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,1) 1px,transparent 1px);background-size:52px 52px;pointer-events:none;}
+.bh-glow{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 70% 30%,rgba(201,162,39,0.09),transparent);pointer-events:none;}
+.bh-h1{font-family:'Playfair Display',serif;font-size:clamp(26px,5vw,56px);color:#fff;text-align:center;margin-bottom:10px;position:relative;z-index:2;}
+.bh-p{color:rgba(255,255,255,0.5);text-align:center;font-size:13px;margin-bottom:34px;position:relative;z-index:2;}
+.bk-card{background:#fff;border-radius:22px;box-shadow:0 30px 80px rgba(6,15,42,0.44);padding:28px 26px;max-width:920px;margin:0 auto;position:relative;z-index:2;}
+.ttabs{display:flex;gap:4px;background:#f8fafc;border-radius:10px;padding:4px;margin-bottom:20px;}
+.ttab{flex:1;padding:9px 4px;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;background:transparent;color:#94a3b8;transition:all .2s;}
+.ttab.active{background:#fff;color:#0B1F4B;box-shadow:0 2px 10px rgba(11,31,75,0.1);}
+.from-to{display:flex;align-items:flex-end;gap:8px;margin-bottom:13px;}
+.cpf{flex:1;}
+.fl{font-size:10px;font-weight:700;letter-spacing:1.5px;color:#94a3b8;text-transform:uppercase;margin-bottom:6px;}
+.fb{border:1.5px solid #e2e8f0;border-radius:12px;padding:12px 14px;background:#f8fafc;display:flex;align-items:center;gap:9px;cursor:pointer;transition:all .2s;min-height:65px;}
+.fb:hover{border-color:#1e3a8a;background:#fff;}
+.fi{font-size:17px;flex-shrink:0;}
+.city-code{font-size:22px;font-weight:900;color:#0B1F4B;line-height:1;}
+.city-sub{font-size:11px;color:#94a3b8;margin-top:2px;}
+.swap-btn{width:42px;height:42px;border-radius:50%;border:2px solid #e2e8f0;background:#fff;cursor:pointer;font-size:15px;color:#1e3a8a;flex-shrink:0;margin-bottom:2px;transition:all .25s;}
+.swap-btn:hover{background:#0B1F4B;color:#fff;border-color:#0B1F4B;transform:rotate(180deg);}
+.dprow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:20px;}
+.date-inp{border:none;outline:none;background:transparent;font-size:13px;font-weight:700;color:#0B1F4B;flex:1;cursor:pointer;width:100%;}
+.pax-box{cursor:default;justify-content:space-between;}
+.pax-num{font-size:21px;font-weight:900;color:#0B1F4B;}
+.pax-lbl-s{font-size:10px;color:#94a3b8;}
+.pax-btns{display:flex;gap:7px;}
+.pax-btn{width:29px;height:29px;border-radius:50%;border:1.5px solid #e2e8f0;background:#fff;cursor:pointer;font-size:15px;font-weight:700;color:#0B1F4B;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.pax-btn:hover{background:#0B1F4B;color:#fff;border-color:#0B1F4B;}
+.btn-search{width:100%;padding:16px;border-radius:13px;border:none;background:linear-gradient(135deg,#0B1F4B,#1e3a8a);color:#fff;font-size:14px;font-weight:800;letter-spacing:2px;text-transform:uppercase;cursor:pointer;box-shadow:0 8px 26px rgba(11,31,75,0.3);transition:all .3s;}
+.btn-search:hover{transform:translateY(-2px);box-shadow:0 14px 36px rgba(11,31,75,0.42);}
+
+/* RESULTS */
+.results-wrap{background:#f4f6fb;padding:26px 18px 44px;}
+.res-topbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;max-width:900px;margin:0 auto 16px;}
+.res-sum{font-size:13px;color:#64748b;font-weight:600;}
+.sort-pills{display:flex;gap:7px;}
+.spill{padding:7px 15px;border-radius:100px;border:1.5px solid #e2e8f0;background:#fff;font-size:11px;font-weight:700;color:#94a3b8;cursor:pointer;transition:all .2s;}
+.spill.active{background:#0B1F4B;color:#fff;border-color:#0B1F4B;}
+.spill:hover:not(.active){border-color:#1e3a8a;color:#1e3a8a;}
+.fc{background:#fff;border-radius:17px;border:2px solid #e8edf5;padding:19px 21px;margin-bottom:13px;cursor:pointer;display:grid;grid-template-columns:86px 1fr auto;gap:18px;align-items:center;transition:all .25s;max-width:900px;margin-left:auto;margin-right:auto;box-shadow:0 2px 9px rgba(11,31,75,0.04);}
+.fc:hover{border-color:#1e3a8a;box-shadow:0 9px 30px rgba(11,31,75,0.1);transform:translateY(-2px);}
+.fc.sel{border-color:#0B1F4B;box-shadow:0 9px 34px rgba(11,31,75,0.15);transform:translateY(-2px);}
+.fc-al{text-align:center;}
+.fc-logo{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,#0B1F4B,#1e3a8a);display:flex;align-items:center;justify-content:center;margin:0 auto 5px;}
+.fc-aln{font-size:9px;color:#94a3b8;font-weight:700;}
+.fc-fid{font-size:10px;font-weight:800;color:#64748b;background:#f0f4ff;border-radius:5px;padding:2px 7px;margin-top:3px;display:inline-block;}
+.fc-ac{font-size:9px;font-weight:700;color:#1e3a8a;margin-top:3px;}
+.fc-times{display:flex;align-items:center;gap:15px;}
+.fc-tb{text-align:center;}
+.fc-t{font-size:25px;font-weight:900;color:#0B1F4B;line-height:1;}
+.fc-c{font-size:11px;color:#94a3b8;font-weight:600;margin-top:2px;}
+.fc-mid{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;}
+.fc-dur{font-size:11px;color:#94a3b8;font-weight:600;}
+.fc-line{width:100%;height:2px;background:#e8edf5;display:flex;align-items:center;justify-content:center;}
+.fc-line span{background:#fff;padding:0 5px;font-size:13px;color:#1e3a8a;}
+.fc-stp{font-size:10px;font-weight:700;}
+.fc-stp.direct{color:#10b981;}.fc-stp.transit{color:#C9A227;}
+.fc-warn{font-size:11px;font-weight:700;color:#ef4444;margin-top:7px;}
+.fc-ac-info{font-size:10px;color:#94a3b8;margin-top:5px;}
+.fc-pc{text-align:right;min-width:125px;}
+.fc-from{font-size:10px;color:#94a3b8;margin-bottom:2px;}
+.fc-price{font-size:21px;font-weight:900;color:#0B1F4B;}
+.fc-per{font-size:10px;color:#94a3b8;margin-top:2px;}
+.fc-pbtn{display:block;width:100%;margin-top:9px;padding:9px;border-radius:9px;background:#f0f4ff;color:#0B1F4B;font-size:11px;font-weight:700;border:none;cursor:pointer;transition:all .2s;}
+.fc-pbtn.picked{background:#0B1F4B;color:#fff;}
+.bot-bar{background:linear-gradient(135deg,#0B1F4B,#1e3a8a);border-radius:17px;padding:19px 24px;margin-top:10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:13px;max-width:900px;margin-left:auto;margin-right:auto;}
+.bar-sub{color:rgba(255,255,255,0.6);font-size:11px;margin-bottom:3px;}
+.bar-title{color:#fff;font-size:14px;font-weight:800;}
+.bar-price{color:#E8C94A;font-size:19px;font-weight:900;margin-top:3px;}
+.btn-gold{padding:13px 28px;border:none;border-radius:12px;background:linear-gradient(135deg,#C9A227,#E8C94A);color:#0B1F4B;font-size:13px;font-weight:800;letter-spacing:1px;cursor:pointer;transition:all .25s;}
+.btn-gold:hover{box-shadow:0 6px 20px rgba(201,162,39,0.45);transform:translateY(-1px);}
+
+/* ══════════════════ PAGE BANNER ══════════════════ */
+.pg-banner{background:linear-gradient(135deg,#0B1F4B,#1e3a8a);padding:108px 28px 22px;}
+.pgb-sub{color:rgba(255,255,255,0.6);font-size:11px;margin-bottom:4px;}
+.pgb-title{color:#fff;font-size:19px;font-weight:800;}
+.pgb-desc{color:rgba(255,255,255,0.6);font-size:12px;margin-top:4px;}
+.pg-body{max-width:900px;margin:0 auto;padding:26px 16px;}
+
+/* ══════════════════ CLASS ══════════════════ */
+.cls-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:13px;margin-bottom:20px;}
+.cls-card{border-radius:18px;overflow:hidden;cursor:pointer;border:2.5px solid #e8edf5;background:#fff;transition:all .28s;}
+.cls-card:hover{transform:translateY(-3px);box-shadow:0 9px 26px rgba(11,31,75,0.1);}
+.cls-card.selected{transform:translateY(-5px);}
+.cls-band{padding:16px 17px 13px;}
+.cls-emoji{font-size:29px;margin-bottom:7px;}
+.cls-name{font-size:14px;font-weight:900;color:#fff;}
+.cls-badge{display:inline-block;background:rgba(255,255,255,0.2);border-radius:100px;padding:2px 9px;font-size:9px;font-weight:700;color:#fff;letter-spacing:1px;text-transform:uppercase;margin-top:5px;}
+.cls-body{padding:13px 15px 15px;}
+.cls-perks{margin:0;padding:0;list-style:none;}
+.cls-perks li{font-size:11px;color:#475569;padding:3px 0;display:flex;align-items:flex-start;gap:5px;border-bottom:1px dashed #f0f4ff;}
+.cls-perks li::before{content:"✓";color:#10b981;font-weight:800;flex-shrink:0;}
+.cls-extra{font-size:11px;color:#94a3b8;margin-top:11px;}
+.cls-free{font-size:11px;color:#10b981;font-weight:700;margin-top:11px;}
+.cls-price{font-size:18px;font-weight:900;color:#0B1F4B;margin-top:3px;}
+.cls-per{font-size:10px;color:#94a3b8;}
+.cls-selbadge{display:none;margin-top:9px;text-align:center;border-radius:7px;padding:7px;font-size:11px;font-weight:800;color:#fff;}
+.cls-card.selected .cls-selbadge{display:block;}
+
+/* ══════════════════ MEAL ══════════════════ */
+.meal-pax-sec{margin-bottom:26px;}
+.meal-pax-ttl{font-size:14px;font-weight:800;color:#0B1F4B;margin-bottom:13px;}
+.meal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:9px;}
+.meal-card{border:2px solid #e8edf5;border-radius:13px;padding:13px 14px;cursor:pointer;background:#fff;transition:all .2s;}
+.meal-card:hover{border-color:#c7d2fe;}
+.meal-card.selected{border-color:#1e3a8a;background:#f0f4ff;}
+.me{font-size:25px;margin-bottom:7px;}
+.mn{font-size:12px;font-weight:800;color:#0B1F4B;margin-bottom:3px;}
+.md{font-size:11px;color:#64748b;line-height:1.6;margin-bottom:7px;}
+.mp{font-size:14px;font-weight:800;}
+.mp.paid{color:#0B1F4B;}.mp.free{color:#10b981;}
+
+/* ══════════════════ SEATS ══════════════════ */
+.seat-legend{display:flex;gap:13px;margin-bottom:16px;flex-wrap:wrap;}
+.leg-it{display:flex;align-items:center;gap:6px;}
+.legbox{width:21px;height:21px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;}
+.legbox.av{background:#f0f4ff;color:#1e3a8a;border:1.5px solid #c7d2fe;}
+.legbox.ch{background:#0B1F4B;color:#fff;border:1.5px solid #0B1F4B;}
+.legbox.bl{background:#e8edf5;color:#b0b8c1;border:1.5px solid #cbd5e1;}
+.legbox.ex{background:#fef9e7;color:#C9A227;border:1.5px solid #fde68a;}
+.leg-it span{font-size:11px;color:#64748b;}
+.seat-plane-wrap{background:#fff;border-radius:20px;padding:20px 13px;box-shadow:0 4px 18px rgba(11,31,75,0.08);border:2px solid #e8edf5;overflow-x:auto;}
+.plane-nose{text-align:center;font-size:36px;color:#94a3b8;margin-bottom:8px;}
+.plane-info-lbl{text-align:center;font-size:11px;font-weight:700;color:#64748b;margin-bottom:14px;background:#f8fafc;border-radius:7px;padding:6px;}
+.seat-row{display:grid;gap:3px;margin-bottom:3px;}
+.srow-num{display:flex;align-items:center;justify-content:center;font-size:9px;color:#94a3b8;font-weight:700;}
+.scol-hdr{text-align:center;font-size:9px;font-weight:800;color:#94a3b8;}
+.seat{height:25px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;cursor:pointer;transition:all .15s;}
+.seat.av{background:#f0f4ff;color:#1e3a8a;border:1.5px solid #c7d2fe;}
+.seat.ex{background:#fef9e7;color:#C9A227;border:1.5px solid #fde68a;}
+.seat.bl{background:#e8edf5;color:#b0b8c1;border:1.5px solid #cbd5e1;cursor:not-allowed;}
+.seat.ch{background:#0B1F4B;color:#fff;border:1.5px solid #0B1F4B;}
+.seat-sbar{margin-top:16px;background:#fff;border-radius:13px;padding:15px 18px;border:2px solid #e8edf5;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:11px;}
+.seat-chosen{font-size:14px;font-weight:800;color:#0B1F4B;margin-top:3px;}
+.btn-navy{padding:13px 24px;border:none;border-radius:11px;background:#e8edf5;color:#94a3b8;font-size:13px;font-weight:800;cursor:not-allowed;transition:all .3s;}
+.btn-navy.ready{background:linear-gradient(135deg,#0B1F4B,#1e3a8a);color:#fff;cursor:pointer;}
+
+/* ══════════════════ PAYMENT ══════════════════ */
+.pay-layout{display:grid;grid-template-columns:1fr 312px;gap:20px;max-width:950px;margin:0 auto;padding:26px 16px;}
+.pay-card{background:#fff;border-radius:16px;box-shadow:0 2px 9px rgba(11,31,75,0.06);overflow:hidden;margin-bottom:16px;}
+.pay-card-body{padding:22px;}
+.pay-card-ttl{font-size:14px;font-weight:800;color:#0B1F4B;margin-bottom:15px;}
+.mthd-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.mcard{border:2px solid #e8edf5;border-radius:13px;padding:15px 13px;cursor:pointer;background:#f8fafc;transition:all .2s;}
+.mcard:hover{border-color:#c7d2fe;}.mcard.selected{border-color:#0B1F4B;background:#f0f4ff;}
+.mcard-icon{font-size:27px;margin-bottom:7px;}
+.mcard-name{font-size:12px;font-weight:800;color:#0B1F4B;}
+.mcard-desc{font-size:10px;color:#64748b;margin-top:2px;}
+.cv{background:linear-gradient(135deg,#0B1F4B,#1e3a8a);border-radius:14px;padding:21px;margin-bottom:18px;position:relative;overflow:hidden;}
+.cv-glow{position:absolute;top:-30px;right:-30px;width:150px;height:150px;border-radius:50%;background:rgba(201,162,39,0.1);pointer-events:none;}
+.cv-chip{font-size:21px;margin-bottom:13px;}
+.cv-num{color:#fff;font-size:17px;font-weight:700;letter-spacing:4px;font-family:monospace;margin-bottom:13px;}
+.cv-bot{display:flex;justify-content:space-between;}
+.cv-holder{color:rgba(255,255,255,0.6);font-size:10px;text-transform:uppercase;letter-spacing:1px;}
+.cv-exp{color:rgba(255,255,255,0.6);font-size:10px;}
+.f2col{display:grid;grid-template-columns:1fr 1fr;gap:11px;}
+.fg{display:flex;flex-direction:column;gap:5px;}
+.fg.full{grid-column:1/-1;}
+.flbl{font-size:10px;font-weight:700;letter-spacing:1.5px;color:#94a3b8;text-transform:uppercase;}
+.finp{padding:11px 13px;border:1.5px solid #e2e8f0;border-radius:10px;font-size:14px;font-weight:600;color:#0B1F4B;background:#f8fafc;outline:none;transition:all .2s;width:100%;}
+.finp:focus{border-color:#1e3a8a;background:#fff;}
+.finp.mono{font-family:monospace;}
+.finp::placeholder{font-size:12px;font-weight:400;color:#94a3b8;font-family:'Montserrat',sans-serif;}
+.qr-box{width:170px;height:170px;margin:0 auto;background:#fff;border:3px solid #e2e8f0;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:58px;}
+.ew-grid{display:flex;gap:9px;flex-wrap:wrap;}
+.ew-btn{padding:10px 17px;border:2px solid #e2e8f0;border-radius:11px;background:#fff;cursor:pointer;display:flex;align-items:center;gap:7px;transition:all .2s;}
+.ew-btn.picked{border-color:#0B1F4B;background:#f0f4ff;}
+.ew-btn span{font-size:12px;font-weight:700;color:#0B1F4B;}
+.bank-opt{display:flex;align-items:center;gap:12px;padding:12px 15px;border:2px solid #e2e8f0;border-radius:11px;margin-bottom:9px;cursor:pointer;background:#fff;transition:all .2s;}
+.bank-opt.picked{border-color:#0B1F4B;background:#f0f4ff;}
+.bank-ico{width:44px;height:32px;border-radius:7px;background:#f0f4ff;border:1px solid #e2e8f0;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.bank-nm{font-size:13px;font-weight:700;color:#0B1F4B;}
+.bank-tp{font-size:11px;color:#94a3b8;}
+.bank-free{margin-left:auto;font-size:11px;color:#10b981;font-weight:700;}
+.sum-card{background:#fff;border-radius:16px;box-shadow:0 4px 18px rgba(11,31,75,0.09);overflow:hidden;position:sticky;top:88px;}
+.sum-head{background:linear-gradient(135deg,#0B1F4B,#132257);padding:15px 19px;}
+.sum-head h3{color:#fff;font-size:13px;font-weight:800;}
+.sum-body{padding:17px 19px;}
+.sum-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #f0f4ff;font-size:12px;}
+.sum-row .sl{color:#64748b;}.sum-row .sv{font-weight:700;color:#0B1F4B;}
+.sum-total{background:#0B1F4B;border-radius:9px;padding:13px 15px;display:flex;justify-content:space-between;align-items:center;margin-top:13px;}
+.sum-total span:first-child{color:rgba(255,255,255,0.7);font-size:11px;}
+.sum-total span:last-child{color:#E8C94A;font-size:20px;font-weight:900;}
+.btn-pay{width:100%;margin-top:13px;padding:14px;border:none;border-radius:11px;background:#e8edf5;color:#94a3b8;font-size:13px;font-weight:800;letter-spacing:1px;cursor:not-allowed;transition:all .3s;}
+.btn-pay.ready{background:linear-gradient(135deg,#C9A227,#E8C94A);color:#0B1F4B;cursor:pointer;}
+.btn-pay.ready:hover{box-shadow:0 8px 26px rgba(201,162,39,0.42);}
+.pay-secure{text-align:center;margin-top:9px;font-size:10px;color:#94a3b8;}
+
+/* ══════════════════ LOADING ══════════════════ */
+.ld-screen{min-height:100vh;background:linear-gradient(155deg,#060f2a,#0e1e50,#0d2e70);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:28px;position:relative;overflow:hidden;}
+.ld-grid{position:absolute;inset:0;opacity:.05;background-image:linear-gradient(rgba(255,255,255,1) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,1) 1px,transparent 1px);background-size:52px 52px;pointer-events:none;}
+.ld-glow{position:absolute;inset:0;background:radial-gradient(ellipse 60% 60% at 50% 40%,rgba(201,162,39,0.07),transparent);pointer-events:none;}
+.ld-spinner{width:90px;height:90px;border-radius:50%;border:3px solid rgba(201,162,39,0.25);border-top:3px solid #C9A227;animation:spin 1s linear infinite;display:flex;align-items:center;justify-content:center;font-size:37px;position:relative;z-index:2;}
+.ld-txt{text-align:center;position:relative;z-index:2;}
+.ld-title{color:#fff;font-size:20px;font-weight:800;margin-bottom:7px;}
+.ld-phase{color:#E8C94A;font-size:13px;font-weight:600;}
+.prog-wrap{width:300px;position:relative;z-index:2;}
+.prog-track{background:rgba(255,255,255,0.1);border-radius:100px;height:7px;overflow:hidden;}
+.prog-bar{height:100%;border-radius:100px;background:linear-gradient(90deg,#C9A227,#E8C94A);width:0%;transition:width .1s linear;}
+.prog-lbls{display:flex;justify-content:space-between;margin-top:7px;}
+.prog-lbls span:first-child{color:rgba(255,255,255,0.45);font-size:10px;}
+.prog-lbls span:last-child{color:#E8C94A;font-size:10px;font-weight:700;}
+
+/* ══════════════════ SUCCESS ══════════════════ */
+.suc-hero{background:linear-gradient(145deg,#0B1F4B,#132257,#0e2d70);padding:50px 20px;text-align:center;position:relative;overflow:hidden;}
+.suc-grid{position:absolute;inset:0;opacity:.04;background-image:linear-gradient(rgba(255,255,255,1) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,1) 1px,transparent 1px);background-size:48px 48px;pointer-events:none;}
+.check-ring{width:86px;height:86px;border-radius:50%;background:rgba(16,185,129,0.15);border:3px solid transparent;display:flex;align-items:center;justify-content:center;font-size:38px;color:#10b981;margin:0 auto 19px;position:relative;z-index:2;opacity:0;}
+.check-ring.show{animation:popIn .55s cubic-bezier(.34,1.56,.64,1) forwards;border-color:#10b981;}
+.suc-title{font-family:'Playfair Display',serif;font-size:clamp(22px,4vw,42px);color:#fff;margin-bottom:10px;position:relative;z-index:2;opacity:0;transform:translateY(18px);transition:all .6s .25s;}
+.suc-title.show{opacity:1;transform:translateY(0);}
+.suc-sub{color:rgba(255,255,255,0.55);font-size:13px;position:relative;z-index:2;opacity:0;transition:all .6s .35s;}
+.suc-sub.show{opacity:1;}
+.bc-box{display:inline-block;background:rgba(201,162,39,0.12);border:1.5px solid rgba(201,162,39,0.4);border-radius:12px;padding:9px 26px;margin-top:17px;position:relative;z-index:2;opacity:0;transition:all .6s .45s;}
+.bc-box.show{opacity:1;}
+.bc-code{color:#E8C94A;font-size:22px;font-weight:900;letter-spacing:4px;font-family:monospace;}
+.bc-label{font-size:9px;letter-spacing:3px;color:rgba(255,255,255,0.4);text-transform:uppercase;margin-top:3px;}
+.tkt-wrap{max-width:710px;margin:-14px auto 0;padding:0 14px 48px;}
+.eticket{background:#fff;border-radius:19px;box-shadow:0 26px 68px rgba(11,31,75,0.16);overflow:hidden;}
+.tkt-head{background:linear-gradient(135deg,#0B1F4B,#1e3a8a);padding:22px 28px;display:flex;justify-content:space-between;align-items:center;}
+.tkt-al{display:flex;align-items:center;gap:11px;}
+.tkt-al-name{color:#fff;font-weight:900;font-size:15px;letter-spacing:2px;}
+.tkt-cls-badge{background:rgba(201,162,39,0.25);border:1px solid rgba(201,162,39,0.4);border-radius:6px;padding:2px 8px;font-size:9px;color:#E8C94A;font-weight:700;display:inline-block;margin-top:4px;}
+.tkt-hr{text-align:right;}
+.tkt-fid{color:#E8C94A;font-size:19px;font-weight:900;font-family:monospace;}
+.tkt-fdate{color:rgba(255,255,255,0.5);font-size:11px;margin-top:3px;}
+.tkt-factype{color:rgba(255,255,255,0.38);font-size:10px;margin-top:2px;}
+.tkt-route{padding:26px 28px;display:flex;align-items:center;justify-content:space-between;gap:13px;}
+.tkt-cb{}.tkt-iata{font-size:48px;font-weight:900;color:#0B1F4B;line-height:1;letter-spacing:-2px;}
+.tkt-cn{font-size:12px;color:#64748b;font-weight:600;margin-top:3px;}
+.tkt-time{font-size:22px;font-weight:900;color:#0B1F4B;margin-top:7px;}
+.tkt-mid{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;}
+.tkt-dur{font-size:11px;font-weight:700;color:#94a3b8;}
+.tkt-al-line{width:100%;height:2px;background:#e8edf5;display:flex;align-items:center;justify-content:center;}
+.tkt-al-line span{background:#fff;padding:0 7px;font-size:17px;color:#1e3a8a;}
+.tkt-stop-lbl{font-size:10px;font-weight:700;color:#10b981;}
+.tkt-perf{display:flex;align-items:center;margin:0 -2px;}
+.perf-n{width:22px;height:22px;border-radius:50%;background:#f4f6fb;flex-shrink:0;border:2px solid #e8edf5;}
+.perf-n.l{margin-left:-11px;}.perf-n.r{margin-right:-11px;}
+.perf-dash{flex:1;border-top:2px dashed #e8edf5;}
+.tkt-info-grid{padding:20px 28px;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
+.tig-lbl{font-size:9px;font-weight:700;letter-spacing:1.5px;color:#94a3b8;text-transform:uppercase;margin-bottom:4px;}
+.tig-val{font-size:12px;font-weight:800;color:#0B1F4B;}
+.tig-val.green{color:#10b981;}
+.tkt-foot{background:#f8fafc;padding:14px 28px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid #e8edf5;flex-wrap:wrap;gap:9px;}
+.bc-wrap{display:flex;gap:2px;align-items:flex-end;}
+.bc-num{margin-left:8px;font-size:9px;font-family:monospace;color:#94a3b8;align-self:flex-end;}
+.tkt-acts{display:flex;gap:7px;flex-wrap:wrap;}
+.tkt-btn{padding:8px 15px;border:1.5px solid #e2e8f0;border-radius:8px;background:#fff;color:#0B1F4B;font-size:11px;font-weight:700;cursor:pointer;transition:all .2s;}
+.tkt-btn:hover{border-color:#0B1F4B;}
+.tkt-btn-p{background:#0B1F4B;color:#fff;border-color:#0B1F4B;}
+.pay-strip{background:#fff;border-radius:15px;padding:18px 22px;margin-top:16px;box-shadow:0 2px 9px rgba(11,31,75,0.06);display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+.psi{text-align:center;}
+.psi-lbl{font-size:9px;color:#94a3b8;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;}
+.psi-val{font-size:14px;font-weight:900;}
+.psi-val.green{color:#10b981;}.psi-val.blue{color:#1e3a8a;}.psi-val.gray{color:#64748b;}
+.ns-sec{margin-top:22px;}
+.ns-ttl{font-size:15px;font-weight:800;color:#0B1F4B;margin-bottom:13px;}
+.ns-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;}
+.ns-card{background:#fff;border-radius:13px;padding:16px 12px;text-align:center;cursor:pointer;border:1.5px solid #e8edf5;transition:all .22s;box-shadow:0 2px 7px rgba(11,31,75,0.05);}
+.ns-card:hover{transform:translateY(-3px);box-shadow:0 8px 22px rgba(11,31,75,0.1);}
+.ns-icon{font-size:27px;margin-bottom:8px;}
+.ns-name{font-size:12px;font-weight:800;color:#0B1F4B;margin-bottom:3px;}
+.ns-desc{font-size:10px;color:#94a3b8;}
+.btn-again{display:inline-flex;align-items:center;gap:9px;background:linear-gradient(135deg,#0B1F4B,#1e3a8a);color:#fff;padding:14px 36px;border-radius:13px;border:none;font-size:13px;font-weight:700;cursor:pointer;letter-spacing:1px;box-shadow:0 6px 22px rgba(11,31,75,0.27);transition:all .3s;}
+.btn-again:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(11,31,75,0.37);}
+
+/* ══════════════════ RESPONSIVE ══════════════════ */
+@media(max-width:900px){.pay-layout{grid-template-columns:1fr;}.sum-card{position:static;}.ns-grid{grid-template-columns:1fr 1fr;}}
+@media(max-width:768px){
+  #navbar{padding:0 18px;}
+  .nav-center,.btn-nv-out,.btn-nv-gold{display:none;}
+  .hamburger{display:block;}
+  .stats-strip{flex-wrap:wrap;}
+  .stat-it{padding:14px 22px;border-right:none;border-bottom:1px solid rgba(255,255,255,0.09);}
+  .bk-card{padding:20px 14px;}
+  .from-to{flex-direction:column;gap:11px;}
+  .swap-btn{transform:rotate(90deg);margin:0 auto;}
+  .dprow{grid-template-columns:1fr 1fr;}
+  .cls-grid{grid-template-columns:1fr 1fr;}
+  .fc{grid-template-columns:1fr;gap:12px;}
+  .tkt-info-grid{grid-template-columns:repeat(2,1fr);}
+  .pay-strip{grid-template-columns:1fr;}
+  .tkt-route{flex-direction:column;text-align:center;}
+  .tkt-mid{width:100%;}
+  .fleet-sec,.cta-sec{padding:52px 20px;}
+  .pay-layout{padding:16px 12px;}
+  .mthd-grid{grid-template-columns:1fr 1fr;}
+}
+@media(max-width:520px){
+  .cls-grid{grid-template-columns:1fr;}
+  .ns-grid{grid-template-columns:1fr 1fr;}
+  .dprow{grid-template-columns:1fr;}
+  .f2col{grid-template-columns:1fr;}
+  .tkt-info-grid{grid-template-columns:repeat(2,1fr);}
+}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav id="navbar" class="solid">
+  <div class="nav-logo" onclick="nav('landing')">
+    <svg width="34" height="34" viewBox="0 0 80 80" fill="none">
+      <polygon points="10,60 28,20 38,45 28,45" fill="white" opacity="0.92"/>
+      <polygon points="28,20 46,60 38,45 28,45" fill="white" opacity="0.92"/>
+      <path d="M38,30 Q60,10 72,22 Q55,28 38,45 Z" fill="url(#ng)"/>
+      <defs><linearGradient id="ng" x1="38" y1="30" x2="72" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#C9A227"/><stop offset="100%" stop-color="#F5E6A3"/></linearGradient></defs>
+    </svg>
+    <span class="nav-logo-text">WITA</span>
+  </div>
+  <div class="nav-center">
+    <span class="nav-lnk" onclick="nav('landing')">Beranda</span>
+    <span class="nav-lnk" onclick="requireLogin()">Pesan Tiket</span>
+    <span class="nav-lnk">Destinasi</span>
+    <span class="nav-lnk">Promo</span>
+    <span class="nav-lnk">Bantuan</span>
+  </div>
+  <div class="nav-right">
+    <button class="btn-nv-out" id="btn-masuk" onclick="nav('login')">Masuk</button>
+    <button class="btn-nv-gold" id="btn-daftar" onclick="nav('login');setTimeout(()=>switchAuth('register'),50)">Daftar</button>
+    <div class="profile-wrap" id="profile-wrap" style="display:none">
+      <button class="btn-profile" onclick="toggleProfile()">👤</button>
+      <div class="profile-drop" id="profile-drop">
+        <div class="pd-head">
+          <div class="pd-av" id="pd-av">A</div>
+          <div><div class="pd-nm" id="pd-nm">-</div><div class="pd-em" id="pd-em">-</div></div>
+        </div>
+        <div class="pd-body">
+          <div class="pd-stats">
+            <div class="pd-stat"><div class="pd-slbl">Total Penerbangan</div><div class="pd-sval" id="pd-flights">0</div></div>
+            <div class="pd-stat"><div class="pd-slbl">Total Pengeluaran</div><div class="pd-sval" id="pd-spent">Rp 0</div></div>
+          </div>
+          <div class="pd-div"></div>
+          <div class="pd-row"><span class="pd-lbl">Username</span><span class="pd-val" id="pd-uname">-</span></div>
+          <div class="pd-row"><span class="pd-lbl">Password</span><span class="pd-val">••••••••</span></div>
+          <button class="btn-logout" onclick="doLogout()">Keluar dari Akun</button>
+        </div>
+      </div>
+    </div>
+    <button class="hamburger" onclick="toggleMob()">☰</button>
+  </div>
+</nav>
+<div class="mob-nav" id="mob-nav">
+  <span class="mob-lnk" onclick="nav('landing');toggleMob()">Beranda</span>
+  <span class="mob-lnk" onclick="requireLogin();toggleMob()">Pesan Tiket</span>
+  <span class="mob-lnk">Destinasi</span><span class="mob-lnk">Promo</span><span class="mob-lnk">Bantuan</span>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- CITY MODAL -->
+<div class="overlay" id="city-overlay" onclick="closeCityOverlay(event)">
+  <div class="city-modal">
+    <button class="cm-close" onclick="closeCityModal()">✕</button>
+    <div class="cm-head">
+      <div class="cm-ttl" id="cm-ttl">Pilih Kota</div>
+      <div class="cm-sbox"><span>🔍</span><input id="cm-q" placeholder="Cari kota, bandara, kode..." oninput="filterCities()"/></div>
+    </div>
+    <div class="cm-body" id="cm-body"></div>
+  </div>
+</div>
+
+<!-- STEPBAR -->
+<div id="stepbar"><div class="sb-inner" id="sb-inner"></div></div>
+
+<!-- APP WRAPPER -->
+<div id="app">
+
+<!-- ══ PAGE: LANDING ══ -->
+<div class="page" id="pg-landing">
+  <div class="lhero">
+    <div class="lhero-grid"></div><div class="lhero-glow-a"></div><div class="lhero-glow-b"></div>
+    <div class="lhero-plane">✈</div>
+    <div class="lhero-inner">
+      <div class="lhero-badge"><span>✦ Indonesia's Pride Airline</span></div>
+      <h1 class="lhero-h1">Welcome Aboard To<br><em>WITA Airways</em></h1>
+      <p class="lhero-p">Maskapai kebanggaan Indonesia dengan armada modern, rute terluas, dan pengalaman terbang terbaik untuk setiap perjalanan Anda.</p>
+      <div class="stats-strip">
+        <div class="stat-it"><div class="stat-num" data-target="274">0</div><div class="stat-lbl">Armada</div></div>
+        <div class="stat-it"><div class="stat-num" data-target="271">0</div><div class="stat-lbl">Global Routes</div></div>
+        <div class="stat-it"><div class="stat-num" data-target="100" data-suf="+">0</div><div class="stat-lbl">Destinasi</div></div>
+        <div class="stat-it"><div class="stat-num" data-target="98" data-suf="%">0</div><div class="stat-lbl">On-Time</div></div>
+      </div>
+    </div>
+    <div class="scroll-hint"><span class="scroll-lbl">Scroll ke bawah</span><div class="scroll-arrow">↓</div></div>
+  </div>
+  <div class="fleet-sec">
+    <div class="sec-ey">✦ Fleet</div><h2 class="sec-h2">Armada <em>WITA Airways</em></h2>
+    <div class="fleet-grid">
+      <div class="fleet-card"><span class="fleet-icon">✈</span><div class="fleet-model">Airbus A320neo</div><div class="fleet-seats">Narrow-body · 180 kursi</div><div class="fleet-range short">Pendek – Menengah</div></div>
+      <div class="fleet-card"><span class="fleet-icon">✈</span><div class="fleet-model">Boeing 737 MAX 10</div><div class="fleet-seats">Narrow-body · 188 kursi</div><div class="fleet-range short">Pendek – Menengah</div></div>
+      <div class="fleet-card"><span class="fleet-icon">✈</span><div class="fleet-model">Airbus A350-1000</div><div class="fleet-seats">Wide-body · 369 kursi</div><div class="fleet-range medium">Menengah – Jauh</div></div>
+      <div class="fleet-card"><span class="fleet-icon">✈</span><div class="fleet-model">Boeing 777-9</div><div class="fleet-seats">Wide-body · 426 kursi</div><div class="fleet-range medium">Menengah – Jauh</div></div>
+      <div class="fleet-card"><span class="fleet-icon">✈</span><div class="fleet-model">Airbus A380-800</div><div class="fleet-seats">Super wide-body · 555 kursi</div><div class="fleet-range long">Rute Jarak Jauh</div></div>
+    </div>
+    <div class="sec-ey">✦ Keunggulan</div><h2 class="sec-h2">Mengapa <em>WITA Airways?</em></h2>
+    <div class="why-grid">
+      <div class="why-card"><div class="why-icon">🛡️</div><div class="why-title">Keamanan Terjamin</div><div class="why-desc">Sertifikasi IOSA & standar keselamatan internasional tertinggi di setiap penerbangan.</div></div>
+      <div class="why-card"><div class="why-icon">⏱️</div><div class="why-title">98% On-Time</div><div class="why-desc">Komitmen ketepatan waktu terbaik, konsisten sepanjang tahun.</div></div>
+      <div class="why-card"><div class="why-icon">💺</div><div class="why-title">Kursi Nyaman</div><div class="why-desc">Leg-room ekstra, hiburan layar sentuh, dan Wi-Fi di semua penerbangan.</div></div>
+      <div class="why-card"><div class="why-icon">🍛</div><div class="why-title">Kuliner Terbaik</div><div class="why-desc">Menu chef on-board, cita rasa Nusantara dan internasional premium.</div></div>
+      <div class="why-card"><div class="why-icon">🎫</div><div class="why-title">Harga Transparan</div><div class="why-desc">Tidak ada biaya tersembunyi. Harga yang Anda lihat adalah yang Anda bayar.</div></div>
+      <div class="why-card"><div class="why-icon">🌍</div><div class="why-title">100+ Destinasi</div><div class="why-desc">Menjangkau kota-kota terpopuler di Indonesia, Asia, dan dunia.</div></div>
+    </div>
+  </div>
+  <div class="cta-sec">
+    <div class="cta-grid"></div>
+    <h2 class="cta-h2">Siap Terbang Bersama Kami?</h2>
+    <p class="cta-p">Temukan harga terbaik untuk ratusan rute domestik dan internasional</p>
+    <button class="btn-pesan" onclick="requireLogin()">✈ &nbsp;Pesan Tiketmu!</button>
+  </div>
+</div>
+
+<!-- ══ PAGE: LOGIN ══ -->
+<div class="page" id="pg-login">
+  <div class="login-bg">
+    <div class="login-bg-grid"></div>
+    <div class="auth-card">
+      <div class="auth-logo">
+        <svg width="30" height="30" viewBox="0 0 80 80" fill="none"><polygon points="10,60 28,20 38,45 28,45" fill="#0B1F4B" opacity="0.9"/><polygon points="28,20 46,60 38,45 28,45" fill="#0B1F4B" opacity="0.9"/><path d="M38,30 Q60,10 72,22 Q55,28 38,45 Z" fill="#C9A227"/></svg>
+        <span class="auth-logo-text">WITA Airways</span>
+      </div>
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-login" onclick="switchAuth('login')">Masuk</button>
+        <button class="auth-tab" id="tab-register" onclick="switchAuth('register')">Daftar</button>
+      </div>
+      <div id="form-login">
+        <div class="auth-field"><label class="auth-label">Username</label><input class="auth-input" id="l-user" placeholder="Username kamu"/></div>
+        <div class="auth-field"><label class="auth-label">Password</label><input class="auth-input" id="l-pass" type="password" placeholder="Password kamu"/></div>
+        <div class="auth-err" id="l-err">Username atau password salah!</div>
+        <button class="btn-auth" onclick="doLogin()">Masuk ke Akun</button>
+        <p class="auth-sw">Belum punya akun? <span onclick="switchAuth('register')">Daftar sekarang</span></p>
+      </div>
+      <div id="form-register" style="display:none">
+        <div class="auth-field"><label class="auth-label">Username</label><input class="auth-input" id="r-user" placeholder="Buat username unik"/></div>
+        <div class="auth-field"><label class="auth-label">Email</label><input class="auth-input" id="r-email" type="email" placeholder="alamat@email.com"/></div>
+        <div class="auth-field"><label class="auth-label">Password</label><input class="auth-input" id="r-pass" type="password" placeholder="Minimal 6 karakter"/></div>
+        <div class="auth-err" id="r-err">Username sudah digunakan!</div>
+        <button class="btn-auth" onclick="doRegister()">Buat Akun Gratis</button>
+        <p class="auth-sw">Sudah punya akun? <span onclick="switchAuth('login')">Masuk</span></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAGE: BOOK ══ -->
+<div class="page" id="pg-book">
+  <div class="book-hero">
+    <div class="bh-grid"></div><div class="bh-glow"></div>
+    <h1 class="bh-h1">Cari Penerbanganmu</h1>
+    <p class="bh-p">100+ destinasi domestik &amp; internasional · 5 tipe armada · Harga transparan</p>
+    <div class="bk-card">
+      <div class="ttabs">
+        <button class="ttab active" onclick="setTrip('pp',this)">⇄ Pulang Pergi</button>
+        <button class="ttab" onclick="setTrip('ow',this)">→ Sekali Jalan</button>
+        <button class="ttab" onclick="setTrip('mc',this)">⊕ Multi-Kota</button>
+      </div>
+      <div class="from-to">
+        <div class="cpf">
+          <div class="fl">Dari</div>
+          <div class="fb" onclick="openCityModal('from')">
+            <span class="fi">🛫</span><div><div class="city-code" id="from-code">CGK</div><div class="city-sub" id="from-sub">Jakarta · Soekarno-Hatta</div></div>
+          </div>
+        </div>
+        <button class="swap-btn" onclick="swapCities()">⇄</button>
+        <div class="cpf">
+          <div class="fl">Ke</div>
+          <div class="fb" onclick="openCityModal('to')">
+            <span class="fi">🛬</span><div><div class="city-code" id="to-code">DPS</div><div class="city-sub" id="to-sub">Bali · Ngurah Rai</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="dprow">
+        <div><div class="fl">Tanggal Pergi</div><div class="fb"><span class="fi">📅</span><input type="date" id="dep-date" class="date-inp"/></div></div>
+        <div id="ret-wrap"><div class="fl">Tanggal Pulang</div><div class="fb"><span class="fi">📅</span><input type="date" id="ret-date" class="date-inp"/></div></div>
+        <div><div class="fl">Penumpang</div>
+          <div class="fb pax-box">
+            <div><div class="pax-num" id="pax-num">1</div><div class="pax-lbl-s">Penumpang</div></div>
+            <div class="pax-btns"><button class="pax-btn" onclick="chgPax(-1)">−</button><button class="pax-btn" onclick="chgPax(1)">+</button></div>
+          </div>
+        </div>
+      </div>
+      <button class="btn-search" onclick="doSearch()">✈ &nbsp;Cari Penerbangan Sekarang</button>
+    </div>
+  </div>
+  <div id="results-wrap" style="display:none">
+    <div class="results-wrap">
+      <div class="res-topbar">
+        <div class="res-sum" id="res-sum"></div>
+        <div class="sort-pills">
+          <div class="spill active" onclick="setSortKey('price',this)">💰 Termurah</div>
+          <div class="spill" onclick="setSortKey('dep',this)">🌅 Paling Pagi</div>
+          <div class="spill" onclick="setSortKey('dur',this)">⚡ Terpendek</div>
+        </div>
+      </div>
+      <div id="flight-list"></div>
+      <div class="bot-bar" id="p2-bar" style="display:none">
+        <div><div class="bar-sub">Penerbangan dipilih</div><div class="bar-title" id="p2-ttl"></div><div class="bar-price" id="p2-price"></div></div>
+        <button class="btn-gold" onclick="nav('class')">Lanjut Pilih Kelas →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAGE: CLASS ══ -->
+<div class="page" id="pg-class">
+  <div class="pg-banner" id="p3-banner"></div>
+  <div class="pg-body">
+    <div style="margin-bottom:22px"><h2 style="font-size:20px;font-weight:900;color:#0B1F4B;margin-bottom:5px">Pilih Kelas Penerbangan</h2><p style="color:#64748b;font-size:13px">Harga tambahan ditambahkan ke harga dasar <strong id="p3-base"></strong></p></div>
+    <div class="cls-grid" id="cls-grid"></div>
+    <div class="bot-bar" id="p3-bar" style="display:none">
+      <div><div class="bar-sub">Kelas terpilih · <span id="p3-cls-nm"></span></div><div class="bar-price" id="p3-total"></div></div>
+      <button class="btn-gold" id="p3-btn" onclick="classNext()">Lanjut →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAGE: MEAL ══ -->
+<div class="page" id="pg-meal">
+  <div class="pg-banner"><div class="pgb-sub" id="p4-cls"></div><div class="pgb-title">Pilih Menu Makanan</div><div class="pgb-desc">Santapan premium di ketinggian 36.000 kaki</div></div>
+  <div class="pg-body">
+    <div id="meal-secs"></div>
+    <div class="bot-bar"><div><div class="bar-sub">Total biaya makanan</div><div class="bar-price" id="meal-disp">Rp 0</div></div><button class="btn-gold" onclick="nav('seats')">Lanjut Pilih Kursi →</button></div>
+  </div>
+</div>
+
+<!-- ══ PAGE: SEATS ══ -->
+<div class="page" id="pg-seats">
+  <div class="pg-banner"><div class="pgb-sub" id="p5-sub">Pilih kursi</div><div class="pgb-title">Denah Kursi Pesawat</div><div class="pgb-desc" id="p5-plane"></div></div>
+  <div class="pg-body" style="max-width:740px">
+    <div class="seat-legend">
+      <div class="leg-it"><div class="legbox av">A</div><span>Tersedia</span></div>
+      <div class="leg-it"><div class="legbox ch">A</div><span>Dipilih</span></div>
+      <div class="leg-it"><div class="legbox bl">A</div><span>Terisi</span></div>
+      <div class="leg-it"><div class="legbox ex">A</div><span>Exit Row</span></div>
+    </div>
+    <div class="seat-plane-wrap"><div class="plane-nose">✈</div><div class="plane-info-lbl" id="seat-ac-lbl"></div><div id="seat-map"></div></div>
+    <div class="seat-sbar">
+      <div><div class="bar-sub">Kursi dipilih <span id="seat-cnt">0</span>/<span id="seat-max">1</span></div><div class="seat-chosen" id="seat-chosen">Belum ada kursi</div></div>
+      <button class="btn-navy" id="seat-next-btn" onclick="seatNext()">Lanjut ke Pembayaran →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAGE: PAYMENT ══ -->
+<div class="page" id="pg-payment">
+  <div class="pg-banner"><div class="pgb-title">Pembayaran</div><div class="pgb-desc">🔒 Transaksi aman dengan enkripsi SSL 256-bit</div></div>
+  <div class="pay-layout">
+    <div>
+      <div class="pay-card"><div class="pay-card-body"><div class="pay-card-ttl">Pilih Metode Pembayaran</div>
+        <div class="mthd-grid">
+          <div class="mcard" onclick="selMethod('visa',this)"><div class="mcard-icon">💳</div><div class="mcard-name">VISA / Mastercard</div><div class="mcard-desc">Kartu kredit &amp; debit</div></div>
+          <div class="mcard" onclick="selMethod('qris',this)"><div class="mcard-icon">📷</div><div class="mcard-name">QRIS</div><div class="mcard-desc">Scan QR dari app apapun</div></div>
+          <div class="mcard" onclick="selMethod('ewallet',this)"><div class="mcard-icon">📱</div><div class="mcard-name">E-Wallet</div><div class="mcard-desc">GoPay, OVO, DANA, ShopeePay</div></div>
+          <div class="mcard" onclick="selMethod('transfer',this)"><div class="mcard-icon">🏦</div><div class="mcard-name">Transfer Bank</div><div class="mcard-desc">BCA, BNI, Mandiri, BRI</div></div>
+        </div>
+      </div></div>
+      <div class="pay-card" id="visa-form" style="display:none"><div class="pay-card-body">
+        <div class="cv"><div class="cv-glow"></div><div class="cv-chip">▪️</div><div class="cv-num" id="cv-num">•••• •••• •••• ••••</div><div class="cv-bot"><div class="cv-holder" id="cv-holder">NAMA PEMEGANG</div><div class="cv-exp" id="cv-exp">MM/YY</div></div></div>
+        <div class="f2col">
+          <div class="fg full"><div class="flbl">Nomor Kartu</div><input class="finp mono" id="inp-cnum" maxlength="19" placeholder="1234 5678 9012 3456" oninput="fmtCard(this)"/></div>
+          <div class="fg full"><div class="flbl">Nama Pemegang</div><input class="finp" id="inp-cname" placeholder="Sesuai nama di kartu" oninput="updateCV()"/></div>
+          <div class="fg"><div class="flbl">Berlaku Sampai</div><input class="finp mono" id="inp-cexp" maxlength="5" placeholder="MM/YY" oninput="fmtExp(this)"/></div>
+          <div class="fg"><div class="flbl">CVV / CVC</div><input class="finp mono" id="inp-ccvv" type="password" maxlength="3" placeholder="•••" oninput="updatePayBtn()"/></div>
+        </div>
+      </div></div>
+      <div class="pay-card" id="qris-form" style="display:none"><div class="pay-card-body" style="text-align:center"><p style="color:#64748b;font-size:13px;margin-bottom:18px">Scan QR Code berikut menggunakan aplikasi apapun</p><div class="qr-box">📷</div><p style="margin-top:13px;font-size:12px;color:#94a3b8">Berlaku 15 menit · Diperbarui otomatis</p></div></div>
+      <div class="pay-card" id="ewallet-form" style="display:none"><div class="pay-card-body"><div class="pay-card-ttl">Pilih E-Wallet</div><div class="ew-grid"><button class="ew-btn" onclick="pickEw('GoPay',this)">🟢 <span>GoPay</span></button><button class="ew-btn" onclick="pickEw('OVO',this)">🟣 <span>OVO</span></button><button class="ew-btn" onclick="pickEw('DANA',this)">🔵 <span>DANA</span></button><button class="ew-btn" onclick="pickEw('ShopeePay',this)">🟠 <span>ShopeePay</span></button></div></div></div>
+      <div class="pay-card" id="transfer-form" style="display:none"><div class="pay-card-body"><div class="pay-card-ttl">Pilih Bank Tujuan</div><div id="bank-list"></div></div></div>
+    </div>
+    <div>
+      <div class="sum-card">
+        <div class="sum-head"><h3>📋 Ringkasan Pesanan</h3></div>
+        <div class="sum-body"><div id="sum-rows"></div><div class="sum-total"><span>Total Pembayaran</span><span id="sum-grand">-</span></div><button class="btn-pay" id="pay-btn" onclick="doPay()">🔒 Bayar Sekarang</button><p class="pay-secure">🔒 Dilindungi SSL 256-bit</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAGE: LOADING ══ -->
+<div class="page" id="pg-loading">
+  <div class="ld-screen">
+    <div class="ld-grid"></div><div class="ld-glow"></div>
+    <div class="ld-spinner">✈</div>
+    <div class="ld-txt"><div class="ld-title">Memproses Pembayaran...</div><div class="ld-phase" id="ld-phase">Menghubungi bank...</div></div>
+    <div class="prog-wrap"><div class="prog-track"><div class="prog-bar" id="prog-bar"></div></div><div class="prog-lbls"><span>Memproses...</span><span id="prog-pct">0%</span></div></div>
+  </div>
+</div>
+
+<!-- ══ PAGE: SUCCESS ══ -->
+<div class="page" id="pg-success">
+  <div class="suc-hero">
+    <div class="suc-grid"></div>
+    <div class="check-ring" id="check-ring"><span>✓</span></div>
+    <h1 class="suc-title" id="suc-title">Pemesanan Berhasil!</h1>
+    <p class="suc-sub" id="suc-sub">E-tiket telah dikirim ke email Anda. Selamat terbang!</p>
+    <div class="bc-box" id="bc-box"><div class="bc-code" id="bc-code"></div><div class="bc-label">Kode Pemesanan</div></div>
+  </div>
+  <div class="tkt-wrap">
+    <div class="eticket">
+      <div class="tkt-head">
+        <div class="tkt-al">
+          <svg width="29" height="29" viewBox="0 0 80 80" fill="none"><polygon points="10,60 28,20 38,45 28,45" fill="white" opacity="0.9"/><polygon points="28,20 46,60 38,45 28,45" fill="white" opacity="0.9"/><path d="M38,30 Q60,10 72,22 Q55,28 38,45 Z" fill="url(#tg)"/><defs><linearGradient id="tg" x1="38" y1="30" x2="72" y2="22" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#C9A227"/><stop offset="100%" stop-color="#F5E6A3"/></linearGradient></defs></svg>
+          <div><div class="tkt-al-name">WITA AIRWAYS</div><div class="tkt-cls-badge" id="t-cls-badge"></div></div>
+        </div>
+        <div class="tkt-hr"><div class="tkt-fid" id="t-fid"></div><div class="tkt-fdate" id="t-date"></div><div class="tkt-factype" id="t-actype"></div></div>
+      </div>
+      <div class="tkt-route">
+        <div class="tkt-cb"><div class="tkt-iata" id="t-from"></div><div class="tkt-cn" id="t-from-city"></div><div class="tkt-time" id="t-dep"></div></div>
+        <div class="tkt-mid"><div class="tkt-dur" id="t-dur"></div><div class="tkt-al-line"><span>✈</span></div><div class="tkt-stop-lbl" id="t-stop"></div></div>
+        <div class="tkt-cb" style="text-align:right"><div class="tkt-iata" id="t-to"></div><div class="tkt-cn" id="t-to-city"></div><div class="tkt-time" id="t-arr"></div></div>
+      </div>
+      <div class="tkt-perf"><div class="perf-n l"></div><div class="perf-dash"></div><div class="perf-n r"></div></div>
+      <div class="tkt-info-grid" id="tkt-igrid"></div>
+      <div class="tkt-foot"><div class="bc-wrap" id="bc-wrap"></div><div class="tkt-acts"><button class="tkt-btn" onclick="window.print()">🖨 Cetak</button><button class="tkt-btn tkt-btn-p">📥 Download PDF</button></div></div>
+    </div>
+    <div class="pay-strip"><div class="psi"><div class="psi-lbl">Total Dibayar</div><div class="psi-val green" id="s-total"></div></div><div class="psi"><div class="psi-lbl">Metode</div><div class="psi-val blue" id="s-method"></div></div><div class="psi"><div class="psi-lbl">Waktu Transaksi</div><div class="psi-val gray" id="s-time"></div></div></div>
+    <div class="ns-sec">
+      <div class="ns-ttl">Langkah Selanjutnya</div>
+      <div class="ns-grid">
+        <div class="ns-card"><div class="ns-icon">📱</div><div class="ns-name">Web Check-In</div><div class="ns-desc">24j sebelum terbang</div></div>
+        <div class="ns-card"><div class="ns-icon">💺</div><div class="ns-name">Perbarui Kursi</div><div class="ns-desc">Tukar posisi duduk</div></div>
+        <div class="ns-card"><div class="ns-icon">🏨</div><div class="ns-name">Pesan Hotel</div><div class="ns-desc" id="ns-hotel">Diskon di tujuan</div></div>
+        <div class="ns-card"><div class="ns-icon">🚗</div><div class="ns-name">Antar-Jemput</div><div class="ns-desc">Transfer bandara</div></div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:28px;padding-bottom:48px"><button class="btn-again" onclick="nav('book')">✈ Pesan Penerbangan Lain</button></div>
+  </div>
+</div>
+
+</div><!-- /app -->
+
+<script>
+/* ═══════════════════════════════════════════════════════════
+   WITA AIRWAYS — Complete Script
+   Fix: Login page hides after login, no duplicate logo,
+        WA-xxx flight codes, slide transitions, 100+ routes
+═══════════════════════════════════════════════════════════ */
+
+// ── CITIES (Domestik + Internasional, 100+) ──────────────
+const CITIES = [
+  // ── INDONESIA DOMESTIK ──
+  {code:"CGK",name:"Jakarta",ap:"Soekarno-Hatta Intl",region:"🇮🇩 Indonesia",flag:"🇮🇩"},
+  {code:"DPS",name:"Bali / Denpasar",ap:"Ngurah Rai Intl",region:"🇮🇩 Indonesia",flag:"🇮🇩"},
+  {code:"SUB",name:"Surabaya",ap:"Juanda Intl",region:"🇮🇩 Indonesia",flag:"🇮🇩"},
+  {code:"UPG",name:"Makassar",ap:"Hasanuddin Intl",region:"🇮🇩 Indonesia",flag:"🇮🇩"},
+  {code:"KNO",name:"Medan",ap:"Kualanamu Intl",region:"🇮🇩 Indonesia",flag:"🇮🇩"},
+  {code:"BPN",name:"Balikpapan",ap:"Sultan Aji Muhammad Sulaiman",region:"🇮🇩 Indonesia",flag:"🇮🇩"},
+  {code:"MDC",name:"Manado",ap:"Sam Ratulangi Intl",region:"🇮🇩 Indonesia",flag:"🇮🇩"},
+  {code:"LOP",name:"Lombok",ap:"Zainuddin Abdul Madjid Intl",region:"🇮🇩 Indonesia",flag:"🇮🇩"},
+  {code:"PLM",name:"Palembang",ap:"Sultan Mahmud Badaruddin II",region:"🇮🇩 Indonesia",flag:"🇮🇩"},
+  {code:"PNK",name:"Pontianak",ap:"Supadio Intl",region:"🇮🇩 Indonesia",flag:"🇮🇩"},
+  {code:"BDO",name:"Bandung",ap:"Husein Sastranegara",region:"🇮🇩 Indonesia",flag:"🇮🇩"},
+  {code:"JOG",name:"Yogyakarta",ap:"Yogyakarta Intl",region:"🇮🇩 Indonesia",flag:"🇮🇩"},
+  {code:"SOC",name:"Solo",ap:"Adi Soemarmo Intl",region:"🇮🇩 Indonesia",flag:"🇮🇩"},
+  {code:"SRG",name:"Semarang",ap:"Ahmad Yani Intl",region:"🇮🇩 Indonesia",flag:"🇮🇩"},
+  {code:"MLG",name:"Malang",ap:"Abdul Rachman Saleh",region:"🇮🇩 Indonesia",flag:"🇮🇩"},
+  {code:"AMQ",name:"Ambon",ap:"Pattimura Intl",region:"🇮🇩 Indonesia",flag:"🇮🇩"},
+  {code:"DJJ",name:"Jayapura",ap:"Sentani Intl",region:"🇮🇩 Indonesia",flag:"🇮🇩"},
+  {code:"TIM",name:"Timika",ap:"Mozes Kilangin Intl",region:"🇮🇩 Indonesia",flag:"🇮🇩"},
+  {code:"BTH",name:"Batam",ap:"Hang Nadim Intl",region:"🇮🇩 Indonesia",flag:"🇮🇩"},
+  {code:"GNS",name:"Gunungsitoli",ap:"Binaka Intl",region:"🇮🇩 Indonesia",flag:"🇮🇩"},
+  {code:"TKG",name:"Lampung",ap:"Radin Inten II Intl",region:"🇮🇩 Indonesia",flag:"🇮🇩"},
+  {code:"PKU",name:"Pekanbaru",ap:"Sultan Syarif Kasim II",region:"🇮🇩 Indonesia",flag:"🇮🇩"},
+  {code:"PDG",name:"Padang",ap:"Minangkabau Intl",region:"🇮🇩 Indonesia",flag:"🇮🇩"},
+  {code:"TRK",name:"Tarakan",ap:"Juwata Intl",region:"🇮🇩 Indonesia",flag:"🇮🇩"},
+  {code:"BIK",name:"Biak",ap:"Frans Kaisiepo Intl",region:"🇮🇩 Indonesia",flag:"🇮🇩"},
+  {code:"SRI",name:"Samarinda",ap:"APT Pranoto Intl",region:"🇮🇩 Indonesia",flag:"🇮🇩"},
+  {code:"KDI",name:"Kendari",ap:"Haluoleo Intl",region:"🇮🇩 Indonesia",flag:"🇮🇩"},
+  {code:"MES",name:"Medan (Polonia)",ap:"Kualanamu (via Binjai)",region:"🇮🇩 Indonesia",flag:"🇮🇩"},
+  {code:"PBO",name:"Parabo",ap:"Nabire",region:"🇮🇩 Indonesia",flag:"🇮🇩"},
+  {code:"MTW",name:"Manokwari",ap:"Rendani Intl",region:"🇮🇩 Indonesia",flag:"🇮🇩"},
+  // ── ASIA TENGGARA ──
+  {code:"SIN",name:"Singapura",ap:"Changi Intl",region:"🌏 Asia Tenggara",flag:"🇸🇬"},
+  {code:"KUL",name:"Kuala Lumpur",ap:"KLIA",region:"🌏 Asia Tenggara",flag:"🇲🇾"},
+  {code:"BKK",name:"Bangkok",ap:"Suvarnabhumi Intl",region:"🌏 Asia Tenggara",flag:"🇹🇭"},
+  {code:"MNL",name:"Manila",ap:"Ninoy Aquino Intl",region:"🌏 Asia Tenggara",flag:"🇵🇭"},
+  {code:"HAN",name:"Hanoi",ap:"Noi Bai Intl",region:"🌏 Asia Tenggara",flag:"🇻🇳"},
+  {code:"SGN",name:"Ho Chi Minh City",ap:"Tan Son Nhat Intl",region:"🌏 Asia Tenggara",flag:"🇻🇳"},
+  {code:"RGN",name:"Yangon",ap:"Mingaladon Intl",region:"🌏 Asia Tenggara",flag:"🇲🇲"},
+  {code:"PNH",name:"Phnom Penh",ap:"Phnom Penh Intl",region:"🌏 Asia Tenggara",flag:"🇰🇭"},
+  {code:"VTE",name:"Vientiane",ap:"Wattay Intl",region:"🌏 Asia Tenggara",flag:"🇱🇦"},
+  {code:"BWN",name:"Bandar Seri Begawan",ap:"Brunei Intl",region:"🌏 Asia Tenggara",flag:"🇧🇳"},
+  {code:"DAD",name:"Da Nang",ap:"Da Nang Intl",region:"🌏 Asia Tenggara",flag:"🇻🇳"},
+  {code:"CNX",name:"Chiang Mai",ap:"Chiang Mai Intl",region:"🌏 Asia Tenggara",flag:"🇹🇭"},
+  {code:"CEB",name:"Cebu",ap:"Mactan-Cebu Intl",region:"🌏 Asia Tenggara",flag:"🇵🇭"},
+  {code:"SZB",name:"Subang / KL",ap:"Sultan Abdul Aziz Shah",region:"🌏 Asia Tenggara",flag:"🇲🇾"},
+  // ── ASIA TIMUR ──
+  {code:"HKG",name:"Hong Kong",ap:"Hong Kong Intl",region:"🌏 Asia Timur",flag:"🇭🇰"},
+  {code:"PEK",name:"Beijing",ap:"Capital Intl",region:"🌏 Asia Timur",flag:"🇨🇳"},
+  {code:"PVG",name:"Shanghai",ap:"Pudong Intl",region:"🌏 Asia Timur",flag:"🇨🇳"},
+  {code:"GZH",name:"Guangzhou",ap:"Baiyun Intl",region:"🌏 Asia Timur",flag:"🇨🇳"},
+  {code:"ICN",name:"Seoul",ap:"Incheon Intl",region:"🌏 Asia Timur",flag:"🇰🇷"},
+  {code:"NRT",name:"Tokyo",ap:"Narita Intl",region:"🌏 Asia Timur",flag:"🇯🇵"},
+  {code:"KIX",name:"Osaka",ap:"Kansai Intl",region:"🌏 Asia Timur",flag:"🇯🇵"},
+  {code:"TPE",name:"Taipei",ap:"Taoyuan Intl",region:"🌏 Asia Timur",flag:"🇹🇼"},
+  {code:"CAN",name:"Guangzhou (alt)",ap:"Baiyun Intl T2",region:"🌏 Asia Timur",flag:"🇨🇳"},
+  {code:"CTU",name:"Chengdu",ap:"Shuangliu Intl",region:"🌏 Asia Timur",flag:"🇨🇳"},
+  {code:"SZX",name:"Shenzhen",ap:"Shenzhen Bao'an Intl",region:"🌏 Asia Timur",flag:"🇨🇳"},
+  {code:"MFM",name:"Macau",ap:"Macau Intl",region:"🌏 Asia Timur",flag:"🇲🇴"},
+  {code:"FUK",name:"Fukuoka",ap:"Fukuoka Intl",region:"🌏 Asia Timur",flag:"🇯🇵"},
+  {code:"PUS",name:"Busan",ap:"Gimhae Intl",region:"🌏 Asia Timur",flag:"🇰🇷"},
+  // ── ASIA SELATAN ──
+  {code:"DEL",name:"New Delhi",ap:"Indira Gandhi Intl",region:"🌏 Asia Selatan",flag:"🇮🇳"},
+  {code:"BOM",name:"Mumbai",ap:"Chhatrapati Shivaji Intl",region:"🌏 Asia Selatan",flag:"🇮🇳"},
+  {code:"CMB",name:"Colombo",ap:"Bandaranaike Intl",region:"🌏 Asia Selatan",flag:"🇱🇰"},
+  {code:"DAC",name:"Dhaka",ap:"Hazrat Shahjalal Intl",region:"🌏 Asia Selatan",flag:"🇧🇩"},
+  {code:"MAA",name:"Chennai",ap:"Chennai Intl",region:"🌏 Asia Selatan",flag:"🇮🇳"},
+  {code:"KTM",name:"Kathmandu",ap:"Tribhuvan Intl",region:"🌏 Asia Selatan",flag:"🇳🇵"},
+  // ── TIMUR TENGAH ──
+  {code:"DXB",name:"Dubai",ap:"Dubai Intl",region:"✈ Timur Tengah",flag:"🇦🇪"},
+  {code:"AUH",name:"Abu Dhabi",ap:"Zayed Intl",region:"✈ Timur Tengah",flag:"🇦🇪"},
+  {code:"DOH",name:"Doha",ap:"Hamad Intl",region:"✈ Timur Tengah",flag:"🇶🇦"},
+  {code:"RUH",name:"Riyadh",ap:"King Khalid Intl",region:"✈ Timur Tengah",flag:"🇸🇦"},
+  {code:"JED",name:"Jeddah",ap:"King Abdulaziz Intl",region:"✈ Timur Tengah",flag:"🇸🇦"},
+  // ── AUSTRALIA & PASIFIK ──
+  {code:"SYD",name:"Sydney",ap:"Kingsford Smith Intl",region:"🌏 Australia & Pasifik",flag:"🇦🇺"},
+  {code:"MEL",name:"Melbourne",ap:"Melbourne Intl",region:"🌏 Australia & Pasifik",flag:"🇦🇺"},
+  {code:"PER",name:"Perth",ap:"Perth Intl",region:"🌏 Australia & Pasifik",flag:"🇦🇺"},
+  {code:"AKL",name:"Auckland",ap:"Auckland Intl",region:"🌏 Australia & Pasifik",flag:"🇳🇿"},
+  {code:"BNE",name:"Brisbane",ap:"Brisbane Intl",region:"🌏 Australia & Pasifik",flag:"🇦🇺"},
+  // ── EROPA ──
+  {code:"LHR",name:"London",ap:"Heathrow",region:"🌍 Eropa",flag:"🇬🇧"},
+  {code:"CDG",name:"Paris",ap:"Charles de Gaulle",region:"🌍 Eropa",flag:"🇫🇷"},
+  {code:"AMS",name:"Amsterdam",ap:"Schiphol",region:"🌍 Eropa",flag:"🇳🇱"},
+  {code:"FRA",name:"Frankfurt",ap:"Frankfurt Intl",region:"🌍 Eropa",flag:"🇩🇪"},
+  {code:"FCO",name:"Roma",ap:"Fiumicino Intl",region:"🌍 Eropa",flag:"🇮🇹"},
+  {code:"ZRH",name:"Zurich",ap:"Zurich Airport",region:"🌍 Eropa",flag:"🇨🇭"},
+  {code:"MAD",name:"Madrid",ap:"Adolfo Suárez-Barajas",region:"🌍 Eropa",flag:"🇪🇸"},
+  // ── AMERIKA ──
+  {code:"LAX",name:"Los Angeles",ap:"Los Angeles Intl",region:"🌎 Amerika",flag:"🇺🇸"},
+  {code:"JFK",name:"New York",ap:"John F. Kennedy Intl",region:"🌎 Amerika",flag:"🇺🇸"},
+  {code:"SFO",name:"San Francisco",ap:"SFO Intl",region:"🌎 Amerika",flag:"🇺🇸"},
+];
+
+// ── AIRCRAFT ─────────────────────────────────────────────
+const AC = {
+  A320:{name:"Airbus A320neo",rows:30,cols:["A","B","C","","D","E","F"]},
+  B737:{name:"Boeing 737 MAX 10",rows:32,cols:["A","B","C","","D","E","F"]},
+  A350:{name:"Airbus A350-1000",rows:42,cols:["A","B","C","","D","E","F","","G","H","J"]},
+  B777:{name:"Boeing 777-9",rows:46,cols:["A","B","C","","D","E","F","G","","H","J","K"]},
+  A380:{name:"Airbus A380-800",rows:55,cols:["A","B","C","","D","E","F","G","","H","J"]},
+};
+
+// ── CLASSES ──────────────────────────────────────────────
+const CLASSES = [
+  {id:"ekonomi",label:"Ekonomi",emoji:"🪑",extra:0,color:"#3B6FBE",badge:"Paling Populer",
+   perks:["Bagasi 20kg","Snack ringan","Kursi standar","Hiburan layar sentuh"]},
+  {id:"premium",label:"Premium Ekonomi",emoji:"⭐",extra:250000,color:"#6B48C8",badge:"Value Terbaik",
+   perks:["Bagasi 30kg","Makanan gratis","Kursi lega","Wi-Fi gratis","Prioritas boarding"]},
+  {id:"bisnis",label:"Bisnis",emoji:"💼",extra:700000,color:"#B8860B",badge:"Pilihan Eksekutif",
+   perks:["Bagasi 40kg","Fine dining","Kursi full-flat","Lounge akses","Check-in prioritas","Minuman premium"]},
+  {id:"first",label:"First Class",emoji:"👑",extra:1500000,color:"#9B2226",badge:"Ultimate Luxury",
+   perks:["Bagasi unlimited","Chef private dining","Suite pribadi","Lounge premium","Penjemputan khusus","Champagne & spa"]},
+];
+
+// ── MEALS ────────────────────────────────────────────────
+const MEALS = [
+  {id:"none",label:"Tidak Pesan",emoji:"🚫",price:0,desc:"Saya membawa makanan sendiri"},
+  {id:"nasi",label:"Nasi Goreng Spesial",emoji:"🍳",price:75000,desc:"Nasi goreng kampung ayam & telur"},
+  {id:"pasta",label:"Pasta Carbonara",emoji:"🍝",price:95000,desc:"Pasta Italia saus krim & bacon"},
+  {id:"soto",label:"Soto Ayam Lamongan",emoji:"🍲",price:70000,desc:"Soto khas Jawa Timur lengkap"},
+  {id:"steak",label:"Beef Tenderloin",emoji:"🥩",price:145000,desc:"Steak premium kentang & salad"},
+  {id:"vegan",label:"Buddha Bowl Vegan",emoji:"🥗",price:85000,desc:"Quinoa, sayuran organik, hummus"},
+];
+
+const SLABELS = ["Jadwal","Kelas","Makanan","Kursi","Bayar"];
+
+// ── HELPERS ──────────────────────────────────────────────
+const fmtRp  = n => "Rp " + Number(n).toLocaleString("id-ID");
+const fmtDur = m => Math.floor(m/60) + "j " + (m % 60) + "m";
+const genCode= () => "WA-" + Math.random().toString(36).toUpperCase().slice(2,9);
+const $      = id => document.getElementById(id);
+const rnd    = (a,b) => Math.floor(Math.random()*(b-a+1))+a;
+const rndFrom= arr => arr[Math.floor(Math.random()*arr.length)];
+
+// ── STATE ────────────────────────────────────────────────
+const S = {
+  from: CITIES[0], to: CITIES[1],
+  date:"", pax:1, trip:"pp",
+  flights:[], flight:null, cls:null,
+  meals:[], seats:[], blocked: new Set(),
+  payDetail:"", total:0,
+  currentUser: null,
+  cityTarget: "from",
+  sortKey: "price",
+  acKey: null,
+};
+
+// ── PAGE HISTORY (for slide direction) ──────────────────
+const PAGE_ORDER = ["landing","login","book","class","meal","seats","payment","loading","success"];
+let currentPageName = "landing";
+
+// ── PAGE NAVIGATION WITH SLIDE TRANSITION ───────────────
+function nav(to) {
+  if (to === currentPageName) return;
+
+  // If user is already logged in and tries to go to login → redirect to book
+  if (to === "login" && S.currentUser) {
+    nav("book");
+    return;
+  }
+
+  const fromIdx = PAGE_ORDER.indexOf(currentPageName);
+  const toIdx   = PAGE_ORDER.indexOf(to);
+  const goRight = toIdx > fromIdx; // moving forward = slide right in
+
+  const fromEl = $("pg-" + currentPageName);
+  const toEl   = $("pg-" + to);
+  if (!fromEl || !toEl) return;
+
+  // Show stepbar on booking flow
+  const stepPages = ["book","class","meal","seats","payment"];
+  const sb = $("stepbar");
+  if (stepPages.includes(to)) {
+    sb.style.display = "block";
+    buildSB(stepPages.indexOf(to) + 1);
+  } else {
+    sb.style.display = "none";
+  }
+
+  // Navbar style
+  const nb = $("navbar");
+  if (to === "landing") {
+    nb.classList.remove("solid");
+    nb.classList.add("transparent");
+  } else {
+    nb.classList.add("solid");
+    nb.classList.remove("transparent");
+  }
+
+  // Run transition
+  fromEl.style.display = "block";
+  toEl.style.display   = "block";
+  toEl.style.position  = "absolute";
+  fromEl.style.position= "absolute";
+
+  // clear old animation classes
+  ["slide-in-right","slide-in-left","slide-out-left","slide-out-right"].forEach(c => {
+    fromEl.classList.remove(c); toEl.classList.remove(c);
+  });
+
+  void toEl.offsetWidth; // reflow
+
+  if (goRight) {
+    toEl.classList.add("slide-in-right");
+    fromEl.classList.add("slide-out-left");
+  } else {
+    toEl.classList.add("slide-in-left");
+    fromEl.classList.add("slide-out-right");
+  }
+
+  setTimeout(() => {
+    fromEl.style.display = "none";
+    fromEl.style.position = "";
+    toEl.style.position  = "";
+    toEl.classList.remove("slide-in-right","slide-in-left");
+    fromEl.classList.remove("slide-out-left","slide-out-right");
+    toEl.classList.add("active");
+    fromEl.classList.remove("active");
+    currentPageName = to;
+    window.scrollTo({top:0,behavior:"smooth"});
+    // page-specific init
+    if (to === "class")   buildClasses();
+    if (to === "meal")    buildMeals();
+    if (to === "seats")   buildSeats();
+    if (to === "payment") buildPayment();
+    if (to === "loading") startLoad();
+    if (to === "success") buildSuccess();
+  }, 400);
+}
+
+function requireLogin() {
+  if (S.currentUser) nav("book");
+  else nav("login");
+}
+
+// ── INIT ────────────────────────────────────────────────
+window.addEventListener("DOMContentLoaded", () => {
+  // Init page
+  $("pg-landing").classList.add("active");
+  currentPageName = "landing";
+  $("navbar").classList.remove("solid");
+  $("navbar").classList.add("transparent");
+
+  // Default dates
+  const dep = new Date(); dep.setDate(dep.getDate()+3);
+  const ret = new Date(); ret.setDate(ret.getDate()+7);
+  $("dep-date").value = dep.toISOString().split("T")[0];
+  $("ret-date").value = ret.toISOString().split("T")[0];
+
+  // Restore session
+  const saved = localStorage.getItem("wita_session");
+  if (saved) {
+    try {
+      S.currentUser = JSON.parse(saved);
+      applyLoggedInUI(S.currentUser);
+    } catch(e) {
+      localStorage.removeItem("wita_session");
+    }
+  }
+
+  // Navbar scroll (only on landing)
+  window.addEventListener("scroll", () => {
+    if (currentPageName !== "landing") return;
+    const nb = $("navbar");
+    if (window.scrollY > 40) { nb.classList.add("solid"); nb.classList.remove("transparent"); }
+    else { nb.classList.remove("solid"); nb.classList.add("transparent"); }
+  });
+
+  // Close profile on outside click
+  document.addEventListener("click", e => {
+    if (!e.target.closest(".profile-wrap")) $("profile-drop").classList.remove("open");
+  });
+
+  // Counter animation
+  startCounters();
+
+  // Build city dropdowns (initial)
+  buildCityDropdowns();
+});
+
+function startCounters() {
+  document.querySelectorAll(".stat-num").forEach(el => {
+    const target = +el.dataset.target;
+    const suf    = el.dataset.suf || "";
+    let cur = 0;
+    const step = Math.ceil(target / 60);
+    const iv = setInterval(() => {
+      cur = Math.min(cur + step, target);
+      el.textContent = cur + suf;
+      if (cur >= target) clearInterval(iv);
+    }, 22);
+  });
+}
+
+// ── AUTH ─────────────────────────────────────────────────
+function getUsers()    { return JSON.parse(localStorage.getItem("wita_users") || "[]"); }
+function saveUsers(u)  { localStorage.setItem("wita_users", JSON.stringify(u)); }
+
+function switchAuth(tab) {
+  ["login","register"].forEach(t => {
+    $("tab-"+t).classList.toggle("active", t === tab);
+    $("form-"+t).style.display = t === tab ? "block" : "none";
+  });
+  $("l-err").style.display = "none";
+  $("r-err").style.display = "none";
+}
+
+function doLogin() {
+  const user = $("l-user").value.trim();
+  const pass = $("l-pass").value;
+  if (!user || !pass) { showErr("l-err","Isi username dan password!"); return; }
+  const found = getUsers().find(u => u.username === user && u.password === pass);
+  if (!found) { showErr("l-err","Username atau password salah!"); return; }
+  $("l-err").style.display = "none";
+  loginSuccess(found);
+}
+
+function doRegister() {
+  const user  = $("r-user").value.trim();
+  const email = $("r-email").value.trim();
+  const pass  = $("r-pass").value;
+  if (!user || !email || !pass) { showErr("r-err","Semua kolom wajib diisi!"); return; }
+  if (pass.length < 6)           { showErr("r-err","Password minimal 6 karakter!"); return; }
+  const users = getUsers();
+  if (users.find(u => u.username === user)) { showErr("r-err","Username sudah digunakan!"); return; }
+  const newUser = { username:user, email, password:pass, flights:0, spent:0 };
+  users.push(newUser);
+  saveUsers(users);
+  loginSuccess(newUser, true);
+}
+
+function loginSuccess(user, isNew=false) {
+  S.currentUser = user;
+  localStorage.setItem("wita_session", JSON.stringify(user));
+  applyLoggedInUI(user);
+  showToast(isNew ? "🎉 Akun berhasil dibuat! Selamat datang, " + user.username + "!" : "✅ Selamat datang kembali, " + user.username + "!");
+  // Clear login inputs
+  ["l-user","l-pass","r-user","r-email","r-pass"].forEach(id => { const el = $(id); if (el) el.value = ""; });
+  // Go to book page
+  nav("book");
+}
+
+function applyLoggedInUI(user) {
+  // Hide login/register buttons, show profile
+  $("btn-masuk").style.display  = "none";
+  $("btn-daftar").style.display = "none";
+  $("profile-wrap").style.display = "flex";
+  // Fill profile data
+  $("pd-av").textContent       = user.username[0].toUpperCase();
+  $("pd-nm").textContent       = user.username;
+  $("pd-em").textContent       = user.email;
+  $("pd-uname").textContent    = user.username;
+  $("pd-flights").textContent  = user.flights || 0;
+  $("pd-spent").textContent    = fmtRp(user.spent || 0);
+}
+
+function showErr(id, msg) {
+  const el = $(id);
+  el.textContent   = msg;
+  el.style.display = "block";
+}
+
+function doLogout() {
+  S.currentUser = null;
+  localStorage.removeItem("wita_session");
+  $("btn-masuk").style.display  = "block";
+  $("btn-daftar").style.display = "block";
+  $("profile-wrap").style.display = "none";
+  $("profile-drop").classList.remove("open");
+  showToast("👋 Kamu telah keluar dari akun.");
+  nav("landing");
+}
+
+function toggleProfile() { $("profile-drop").classList.toggle("open"); }
+function toggleMob()     { $("mob-nav").classList.toggle("open"); }
+
+// ── STEP BAR ─────────────────────────────────────────────
+function buildSB(cur) {
+  $("sb-inner").innerHTML = SLABELS.map((s,i) => {
+    const idx=i+1, done=idx<cur, active=idx===cur;
+    return `<div class="sb-step">
+      <div class="sb-dot ${done?"done":active?"active":""}">${done?"✓":idx}</div>
+      <span class="sb-lbl ${done?"done":active?"active":""}">${s}</span>
+    </div>${i<SLABELS.length-1?`<div class="sb-line ${idx<cur?"done":""}"></div>`:""}`;
+  }).join("");
+}
+
+// ── CITY MODAL ───────────────────────────────────────────
+function buildCityDropdowns() {
+  // just pre-fill modal cache
+}
+
+function openCityModal(target) {
+  S.cityTarget = target;
+  $("cm-ttl").textContent = target === "from" ? "Pilih Kota Asal" : "Pilih Kota Tujuan";
+  $("cm-q").value = "";
+  $("city-overlay").classList.add("open");
+  renderCityList(CITIES);
+  setTimeout(() => $("cm-q").focus(), 100);
+}
+
+function closeCityModal()             { $("city-overlay").classList.remove("open"); }
+function closeCityOverlay(e)          { if (e.target === $("city-overlay")) closeCityModal(); }
+
+function filterCities() {
+  const q = $("cm-q").value.toLowerCase();
+  renderCityList(q ? CITIES.filter(c =>
+    c.code.toLowerCase().includes(q) ||
+    c.name.toLowerCase().includes(q) ||
+    c.ap.toLowerCase().includes(q)
+  ) : CITIES);
+}
+
+function renderCityList(list) {
+  const cur = S[S.cityTarget];
+  const regions = {};
+  list.forEach(c => { if (!regions[c.region]) regions[c.region] = []; regions[c.region].push(c); });
+  let html = "";
+  for (const [reg, cities] of Object.entries(regions)) {
+    html += `<div class="cm-reg">${reg}</div>`;
+    cities.forEach(c => {
+      html += `<div class="cm-city ${cur && cur.code===c.code?"sel":""}" onclick="pickCity('${c.code}')">
+        <span class="cm-flag">${c.flag}</span>
+        <span class="cm-code">${c.code}</span>
+        <div><div class="cm-name">${c.name}</div><div class="cm-ap">${c.ap}</div></div>
+      </div>`;
+    });
+  }
+  $("cm-body").innerHTML = html || `<div style="padding:24px;text-align:center;color:#94a3b8;font-size:13px">Kota tidak ditemukan</div>`;
+}
+
+function pickCity(code) {
+  const city = CITIES.find(c => c.code === code);
+  S[S.cityTarget] = city;
+  $(S.cityTarget + "-code").textContent = city.code;
+  $(S.cityTarget + "-sub").textContent  = city.name + " · " + city.ap;
+  closeCityModal();
+}
+
+function swapCities() {
+  const tmp = S.from; S.from = S.to; S.to = tmp;
+  $("from-code").textContent = S.from.code; $("from-sub").textContent = S.from.name + " · " + S.from.ap;
+  $("to-code").textContent   = S.to.code;   $("to-sub").textContent   = S.to.name   + " · " + S.to.ap;
+}
+
+// ── TRIP / PAX ───────────────────────────────────────────
+function setTrip(v, btn) {
+  S.trip = v;
+  document.querySelectorAll(".ttab").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  const rw = $("ret-wrap");
+  rw.style.opacity      = v === "ow" ? "0.4" : "1";
+  rw.style.pointerEvents= v === "ow" ? "none" : "auto";
+}
+
+function chgPax(d) {
+  S.pax = Math.max(1, Math.min(9, S.pax + d));
+  $("pax-num").textContent = S.pax;
+}
+
+// ── GENERATE FLIGHTS ─────────────────────────────────────
+function genFlights(from, to) {
+  const longDest = ["LHR","CDG","AMS","FRA","FCO","ZRH","MAD","SYD","MEL","PER","AKL","BNE","LAX","JFK","SFO","DXB","AUH","DOH","RUH","JED"];
+  const medDest  = ["HKG","PEK","PVG","GZH","ICN","NRT","KIX","TPE","BKK","SIN","KUL","MNL","HAN","SGN","DEL","BOM","CMB","DAC","MAA","KTM","CNX","CEB","DAD","FUK","PUS","CTU","SZX","MFM","SZB"];
+  const isLong   = longDest.includes(from.code) || longDest.includes(to.code);
+  const isMed    = !isLong && (medDest.includes(from.code) || medDest.includes(to.code));
+
+  let acPool;
+  if (isLong)     acPool = ["A350","B777","A380","B777","A380","A350"];
+  else if (isMed) acPool = ["A350","B777","A320","B737","A350","B777"];
+  else            acPool = ["A320","B737","A320","B737","A320","B737"];
+
+  const baseDur   = isLong ? rnd(480,900) : isMed ? rnd(180,380) : rnd(45,150);
+  const basePrice = isLong ? rnd(3200000,8500000) : isMed ? rnd(900000,2800000) : rnd(350000,850000);
+
+  const count   = rnd(4, 8);
+  const usedNums= new Set();
+  const flights = [];
+
+  for (let i = 0; i < count; i++) {
+    // Generate unique WA-xxx flight number (always WA prefix)
+    let num;
+    do { num = rnd(100, 999); } while (usedNums.has(num));
+    usedNums.add(num);
+    const id = "WA-" + num;
+
+    const depH   = rnd(0, 22);
+    const depM   = rndFrom([0,5,10,15,20,25,30,35,40,45,50,55]);
+    const dur    = baseDur + rnd(-20, 20);
+    const arrMin = depH*60 + depM + dur;
+    const arrH   = Math.floor(arrMin/60) % 24;
+    const arrM   = arrMin % 60;
+    const fmt    = n => String(n).padStart(2,"0");
+    const direct = isLong ? rnd(0,3) > 2 : rnd(0,4) > 1;
+    const price  = basePrice + rnd(-80000, 280000);
+    const seats  = rnd(3, 88);
+    const acKey  = acPool[i % acPool.length];
+
+    flights.push({
+      id, dep:`${fmt(depH)}:${fmt(depM)}`, arr:`${fmt(arrH)}:${fmt(arrM)}`,
+      depMin: depH*60+depM, dur, direct, price, seats, acKey
+    });
+  }
+  return flights;
+}
+
+// ── SEARCH ───────────────────────────────────────────────
+function doSearch() {
+  S.date = $("dep-date").value;
+  if (S.from.code === S.to.code) { showToast("⚠️ Kota asal dan tujuan tidak boleh sama!"); return; }
+  if (!S.date) { showToast("⚠️ Pilih tanggal keberangkatan!"); return; }
+  S.flights   = genFlights(S.from, S.to);
+  S.flight    = null;
+  S.sortKey   = "price";
+  document.querySelectorAll(".spill").forEach((p,i) => p.classList.toggle("active", i===0));
+  $("p2-bar").style.display = "none";
+  $("results-wrap").style.display = "block";
+  renderFlights();
+  setTimeout(() => $("results-wrap").scrollIntoView({behavior:"smooth",block:"start"}), 120);
+}
+
+function setSortKey(key, btn) {
+  S.sortKey = key;
+  document.querySelectorAll(".spill").forEach(p => p.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  renderFlights();
+}
+
+function renderFlights() {
+  let list = [...S.flights];
+  if (S.sortKey === "price")    list.sort((a,b) => a.price - b.price);
+  else if (S.sortKey === "dep") list.sort((a,b) => a.depMin - b.depMin);
+  else                          list.sort((a,b) => a.dur - b.dur);
+
+  $("res-sum").innerHTML = `<strong>${list.length}</strong> penerbangan tersedia — <span style="color:#0B1F4B">${S.from.code} → ${S.to.code}</span>`;
+
+  $("flight-list").innerHTML = list.map(f => {
+    const ac   = AC[f.acKey];
+    const isSel= S.flight && S.flight.id === f.id;
+    return `<div class="fc ${isSel?"sel":""}" id="fc-${f.id}" onclick="selFlight('${f.id}')">
+      <div class="fc-al">
+        <div class="fc-logo">
+          <svg width="24" height="24" viewBox="0 0 80 80" fill="none"><polygon points="10,60 28,20 38,45 28,45" fill="white" opacity="0.9"/><polygon points="28,20 46,60 38,45 28,45" fill="white" opacity="0.9"/><path d="M38,30 Q60,10 72,22 Q55,28 38,45 Z" fill="#C9A227"/></svg>
+        </div>
+        <div class="fc-aln">WITA</div>
+        <div class="fc-fid">${f.id}</div>
+        <div class="fc-ac">${f.acKey}</div>
+      </div>
+      <div>
+        <div class="fc-times">
+          <div class="fc-tb"><div class="fc-t">${f.dep}</div><div class="fc-c">${S.from.code}</div></div>
+          <div class="fc-mid">
+            <div class="fc-dur">${fmtDur(f.dur)}</div>
+            <div class="fc-line"><span>✈</span></div>
+            <div class="fc-stp ${f.direct?"direct":"transit"}">${f.direct?"✓ Langsung":"1 Transit"}</div>
+          </div>
+          <div class="fc-tb"><div class="fc-t">${f.arr}</div><div class="fc-c">${S.to.code}</div></div>
+        </div>
+        <div class="fc-ac-info">🛩 ${ac.name}</div>
+        ${f.seats < 12 ? `<div class="fc-warn">⚠ Sisa ${f.seats} kursi!</div>` : ""}
+      </div>
+      <div class="fc-pc">
+        <div class="fc-from">mulai dari</div>
+        <div class="fc-price">${fmtRp(f.price)}</div>
+        <div class="fc-per">/ orang</div>
+        <button class="fc-pbtn ${isSel?"picked":""}" id="fbtn-${f.id}">${isSel?"✓ Dipilih":"Pilih"}</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function selFlight(id) {
+  S.flight = S.flights.find(f => f.id === id);
+  S.acKey  = S.flight.acKey;
+  renderFlights(); // re-render to highlight
+  const bar = $("p2-bar");
+  bar.style.display = "flex";
+  $("p2-ttl").textContent   = S.flight.id + " · " + S.flight.dep + " → " + S.flight.arr + "  (" + AC[S.acKey].name + ")";
+  $("p2-price").textContent = fmtRp(S.flight.price) + " / orang";
+  bar.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+
+// ── CLASS PAGE ───────────────────────────────────────────
+function buildClasses() {
+  const f = S.flight;
+  $("p3-banner").innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+      <div>
+        <div class="pgb-sub">${f.id} · ${AC[S.acKey].name}</div>
+        <div class="pgb-title">${S.from.code} → ${S.to.code} · ${f.dep} – ${f.arr}</div>
+      </div>
+      <div style="color:#E8C94A;font-size:19px;font-weight:900">${fmtRp(f.price)}<span style="font-size:10px;color:rgba(255,255,255,0.5);font-weight:400"> /org</span></div>
+    </div>`;
+  $("p3-base").textContent = fmtRp(f.price);
+
+  $("cls-grid").innerHTML = CLASSES.map(c => `
+    <div class="cls-card" id="cc-${c.id}" onclick="selClass('${c.id}')">
+      <div class="cls-band" style="background:linear-gradient(135deg,${c.color},${c.color}cc)">
+        <div class="cls-emoji">${c.emoji}</div>
+        <div class="cls-name">${c.label}</div>
+        <div class="cls-badge">${c.badge}</div>
+      </div>
+      <div class="cls-body">
+        <ul class="cls-perks">${c.perks.map(p=>`<li>${p}</li>`).join("")}</ul>
+        <div class="${c.extra>0?"cls-extra":"cls-free"}">${c.extra>0?`+<span style="color:${c.color};font-weight:800">${fmtRp(c.extra)}</span>`:"Sudah termasuk"}</div>
+        <div class="cls-price">${fmtRp(f.price+c.extra)}</div>
+        <div class="cls-per">per orang</div>
+        <div class="cls-selbadge" id="csb-${c.id}" style="background:${c.color}">✓ Terpilih</div>
+      </div>
+    </div>`).join("");
+}
+
+function selClass(id) {
+  S.cls = CLASSES.find(c => c.id === id);
+  document.querySelectorAll(".cls-card").forEach(c => {
+    c.classList.remove("selected");
+    c.style.border = "2.5px solid #e8edf5";
+    c.style.boxShadow = "none";
+    c.style.transform = "none";
+  });
+  document.querySelectorAll("[id^='csb-']").forEach(b => b.style.display="none");
+  const card = $("cc-" + id);
+  card.classList.add("selected");
+  card.style.border    = "2.5px solid " + S.cls.color;
+  card.style.boxShadow = "0 12px 36px " + S.cls.color + "40";
+  $("csb-"+id).style.display = "block";
+  $("p3-bar").style.display  = "flex";
+  $("p3-cls-nm").textContent = S.cls.label;
+  $("p3-total").textContent  = fmtRp((S.flight.price + S.cls.extra) * S.pax);
+  $("p3-btn").textContent    = S.cls.id === "ekonomi" ? "Lanjut Pilih Kursi →" : "Lanjut Pesan Makanan →";
+}
+
+function classNext() {
+  if (!S.cls) return;
+  nav(S.cls.id === "ekonomi" ? "seats" : "meal");
+}
+
+// ── MEAL PAGE ────────────────────────────────────────────
+function buildMeals() {
+  $("p4-cls").textContent = S.cls.emoji + " " + S.cls.label;
+  S.meals = Array.from({length:S.pax}, () => MEALS[0]);
+  $("meal-secs").innerHTML = Array.from({length:S.pax}, (_,pi) => `
+    <div class="meal-pax-sec">
+      <div class="meal-pax-ttl">👤 Penumpang ${pi+1}</div>
+      <div class="meal-grid">${MEALS.map(m=>`
+        <div class="meal-card ${m.id==="none"?"selected":""}" id="mc-${pi}-${m.id}" onclick="selMeal(${pi},'${m.id}')">
+          <div class="me">${m.emoji}</div>
+          <div class="mn">${m.label}</div>
+          <div class="md">${m.desc}</div>
+          <div class="mp ${m.price>0?"paid":"free"}">${m.price>0?"+"+fmtRp(m.price):"Gratis"}</div>
+        </div>`).join("")}
+      </div>
+    </div>`).join("");
+  updMealTotal();
+}
+
+function selMeal(pi, id) {
+  S.meals[pi] = MEALS.find(m => m.id === id);
+  MEALS.forEach(m => { const el = $(`mc-${pi}-${m.id}`); if(el) el.classList.toggle("selected", m.id===id); });
+  updMealTotal();
+}
+
+function updMealTotal() {
+  $("meal-disp").textContent = fmtRp(S.meals.reduce((a,m) => a+(m?m.price:0), 0));
+}
+
+// ── SEAT MAP ─────────────────────────────────────────────
+function buildSeats() {
+  const ac = AC[S.acKey];
+  $("p5-sub").textContent    = `Pilih ${S.pax} kursi`;
+  $("p5-plane").textContent  = "✈ " + ac.name;
+  $("seat-ac-lbl").textContent = "✈ " + ac.name;
+  $("seat-max").textContent  = S.pax;
+  S.seats   = [];
+  S.blocked = new Set();
+
+  // Generate ~35% random blocked seats
+  const valCols = ac.cols.filter(c => c !== "");
+  const totalSeats = ac.rows * valCols.length;
+  const blockCount = Math.floor(totalSeats * 0.35);
+  while (S.blocked.size < blockCount) {
+    S.blocked.add(rnd(1, ac.rows) + rndFrom(valCols));
+  }
+
+  const colCount = ac.cols.length;
+  let html = `<div class="seat-row" style="grid-template-columns:22px repeat(${colCount},1fr) 22px">
+    <div></div>${ac.cols.map(c=>`<div class="scol-hdr">${c}</div>`).join("")}<div></div>
+  </div>`;
+
+  for (let r = 1; r <= ac.rows; r++) {
+    html += `<div class="seat-row" style="grid-template-columns:22px repeat(${colCount},1fr) 22px">
+      <div class="srow-num">${r}</div>`;
+    ac.cols.forEach(c => {
+      if (c === "") { html += "<div></div>"; return; }
+      const code = r + c;
+      let cls = "seat ";
+      if (S.blocked.has(code)) cls += "bl";
+      else if (r <= 3)         cls += "ex";
+      else                     cls += "av";
+      html += `<div class="${cls}" id="seat-${code}" onclick="togSeat('${code}')">${c}</div>`;
+    });
+    html += `<div class="srow-num">${r}</div></div>`;
+  }
+  $("seat-map").innerHTML = html;
+  updSeatInfo();
+}
+
+function togSeat(code) {
+  if (S.blocked.has(code)) return;
+  const el = $("seat-"+code);
+  if (!el) return;
+  if (S.seats.includes(code)) {
+    S.seats = S.seats.filter(s => s !== code);
+    el.classList.remove("ch");
+    el.classList.add(parseInt(code) <= 3 ? "ex" : "av");
+  } else if (S.seats.length < S.pax) {
+    S.seats.push(code);
+    el.classList.remove("av","ex");
+    el.classList.add("ch");
+  }
+  updSeatInfo();
+}
+
+function updSeatInfo() {
+  $("seat-cnt").textContent    = S.seats.length;
+  $("seat-chosen").textContent = S.seats.length > 0 ? S.seats.join(", ") : "Belum ada kursi";
+  const btn  = $("seat-next-btn");
+  const ready= S.seats.length === S.pax;
+  btn.classList.toggle("ready", ready);
+  btn.disabled = !ready;
+}
+
+function seatNext() {
+  if (S.seats.length === S.pax) nav("payment");
+}
+
+// ── PAYMENT ──────────────────────────────────────────────
+let _meth=null, _bank=null, _ew=null;
+
+function buildPayment() {
+  const mealTotal = S.meals.reduce((a,m) => a+(m?m.price:0), 0);
+  const base      = (S.flight.price + S.cls.extra) * S.pax;
+  const subtotal  = base + mealTotal;
+  const tax       = Math.round(subtotal * 0.11);
+  S.total = subtotal + tax;
+  _meth=null; _bank=null; _ew=null;
+
+  $("bank-list").innerHTML = [["BCA","Virtual Account"],["BNI","Virtual Account"],["Mandiri","Bill Payment"],["BRI","Virtual Account"]]
+    .map(([n,t]) => `<div class="bank-opt" id="bank-${n}" onclick="pickBank('${n}',this)">
+      <div class="bank-ico">🏦</div>
+      <div><div class="bank-nm">Bank ${n}</div><div class="bank-tp">${t}</div></div>
+      <div class="bank-free">Gratis</div>
+    </div>`).join("");
+
+  const rows = [
+    ["Rute",         S.from.code + " → " + S.to.code],
+    ["Penerbangan",  S.flight.id],
+    ["Armada",       AC[S.acKey].name],
+    ["Jadwal",       S.flight.dep + " – " + S.flight.arr],
+    ["Kelas",        S.cls.label],
+    ["Penumpang",    S.pax + " orang"],
+    ["Kursi",        S.seats.join(", ")],
+    ["Tiket",        fmtRp(S.flight.price * S.pax)],
+  ];
+  if (S.cls.extra > 0)   rows.push(["Upgrade Kelas", "+" + fmtRp(S.cls.extra * S.pax)]);
+  if (mealTotal > 0)     rows.push(["Makanan",        "+" + fmtRp(mealTotal)]);
+  rows.push(["Pajak 11%", fmtRp(tax)]);
+
+  $("sum-rows").innerHTML = rows.map(([l,v]) =>
+    `<div class="sum-row"><span class="sl">${l}</span><span class="sv">${v}</span></div>`
+  ).join("");
+  $("sum-grand").textContent = fmtRp(S.total);
+
+  // reset method forms
+  ["visa","qris","ewallet","transfer"].forE
